@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: SOSCity API
+  version: 0.1.0
+  description: Emergency Services Channel by Frankiecode solutions. Phase 0 exposes health checks only.
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      description: Public. Returns service status, version and whether demo mode is on.
+      responses:
+        '200':
+          description: Service is running
+        '429':
+          $ref: '#/components/responses/Error'
+  /ready:
+    get:
+      summary: Readiness check (database connected)
+      description: Public.
+      responses:
+        '200':
+          description: Ready
+        '503':
+          $ref: '#/components/responses/Error'
+components:
+  responses:
+    Error:
+      description: Every error has this shape.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [errorCode, message]
+            properties:
+              errorCode: { type: string }
+              message: { type: string }
