@@ -223,6 +223,47 @@ export function runRepoContract(name, makeRepos) {
       expect(await r.circleRepo.findById(c.id)).toBeNull();
     });
 
+    test('clusters: asking and approving are single steps; leaders are limited and take over first', async () => {
+      const now = new Date('2026-12-20T10:00:00Z');
+      const later = new Date('2026-12-21T10:00:00Z');
+      const person = (userId) => ({ userId, name: userId, askedAt: now });
+      const c = await r.circleRepo.create({ name: 'Estate', kind: 'cluster', ownerId: 'o', members: [{ userId: 'o', name: 'o', joinedAt: now }], createdAt: now });
+      await r.circleRepo.setInvite(c.id, 'clu', later);
+      const ask = (userId, over = {}) => r.circleRepo.ask({ inviteHash: 'clu', now, max: 3, person: person(userId), ...over });
+      const approve = (userId, max = 3) => r.circleRepo.approve(c.id, { max, member: { userId, name: userId, joinedAt: now } });
+      expect(await r.circleRepo.join({ inviteHash: 'clu', now, max: 12, member: { userId: 'x', name: 'x' } })).toBeNull(); // no way round approval
+      expect(await ask('o')).toBeNull(); // already in
+      expect(await ask('a', { now: later })).toBeNull(); // expired
+      expect((await Promise.all([ask('a'), ask('a')])).filter(Boolean)).toHaveLength(1);
+      expect((await Promise.all(['b', 'c', 'd', 'e'].map((u) => ask(u)))).filter(Boolean)).toHaveLength(2); // the waiting list has a limit
+      expect(await r.circleRepo.listForUser('a')).toEqual([]);
+      expect((await r.circleRepo.listWaiting('a')).map((x) => x.id)).toEqual([c.id]);
+      expect(await approve('stranger')).toBeNull();
+      const inLine = (await r.circleRepo.findById(c.id)).pending.map((p) => p.userId);
+      expect((await Promise.all(inLine.map((u) => approve(u)))).filter(Boolean)).toHaveLength(2); // room for two more
+      const after = await r.circleRepo.findById(c.id);
+      expect(after.pending).toHaveLength(1);
+      expect(await r.circleRepo.dropWaiting(c.id, after.pending[0].userId)).toBe(true);
+      expect(await r.circleRepo.dropWaiting(c.id, 'stranger')).toBe(false);
+      const [, first, second] = after.members.map((m) => m.userId);
+      expect(await r.circleRepo.setLeader(c.id, 'stranger', true, 1)).toBe(false);
+      expect(await r.circleRepo.setLeader(c.id, second, true, 1)).toBe(true);
+      expect(await r.circleRepo.setLeader(c.id, second, true, 1)).toBe(true);
+      expect(await r.circleRepo.setLeader(c.id, first, true, 1)).toBe(false);
+      await r.circleRepo.removeMember(c.id, 'o');
+      expect(await r.circleRepo.findById(c.id)).toMatchObject({ ownerId: second, leaders: [], inviteHash: null });
+      expect((await r.circleRepo.findByInvite('clu', now))).toBeNull();
+    });
+
+    test('a typed number is kept only for accounts with no checked one', async () => {
+      const mail = await r.userRepo.create({ email: 'c1@example.com', role: 'customer' });
+      const phone = await r.userRepo.create({ phone: '+2348031119999', role: 'customer' });
+      expect(await r.userRepo.setContactPhone(mail.id, '+2348031118888')).toBe(true);
+      expect(await r.userRepo.findById(mail.id)).toMatchObject({ contactPhone: '+2348031118888' });
+      expect(await r.userRepo.findByPhone('+2348031118888')).toBeNull(); // it can never be used to sign in
+      expect(await r.userRepo.setContactPhone(phone.id, '+2348031118888')).toBe(false);
+    });
+
     test('circle alerts: one live alert per person, latest point only, one answer each', async () => {
       const now = new Date('2026-12-20T10:00:00Z');
       const since = new Date(now.getTime() - 1000);

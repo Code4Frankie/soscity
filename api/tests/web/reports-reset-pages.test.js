@@ -92,6 +92,6 @@ test('BangaSOS says honestly how the texts went', async () => {
   }
   expect(await live({})).toEqual([expect.stringContaining('We text everyone'), 'We texted 1 person in your circles. Texts can be slow, so call someone too.']);
   expect((await live({}, true))[1]).toBe('We could not text your circle. Text or call someone now.');
-  const off = await live({ SMS_PROVIDER: 'none' });
+  const off = await live({ SMS_PROVIDER: 'none', EMAIL_PROVIDER: 'none' });
   expect(off).toEqual([expect.stringContaining('People see it while SOSemergency is open'), 'Text or call someone now. They may not have SOSemergency open.']);
 });

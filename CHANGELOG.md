@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.14 - Clusters and sign-up by email (2026-12-28)
+Clusters
+- **A cluster is a street, estate, school or workplace** of up to 100 people who look out for each other. A person can be in 3.
+- People ask to join with a link that lasts 14 days. A leader approves each one, and until then they see nothing. Clusters are never listed publicly.
+- One press of the red circle alerts circles and clusters together. **Every member sees where the person is until the alert ends.** The join page says so first.
+- Members see only the leaders' numbers, except during an alert. Up to 3 leaders, chosen by the person who runs it.
+- Alerts tell people to call 112, not to attempt a rescue and not to post about it. A new answer, "I have called 112", stops everyone calling twice.
+Sign-up by email
+- Customers can sign up and sign in with a code by email, so BangaSOS can open before SMS does. The page offers only the kinds of code that can really be sent.
+- A number typed by someone who signed up by email is shown as "Number not checked", and we never text it.
+- BangaSOS alerts go by email too, to people who signed up by email. The page says how many were texted and emailed.
+Limits to know
+- One alert texts at most 100 people: circles first, then leaders, then other members. At most 200 sign-in codes a day go by email.
+- Someone who signs up by email and later signs in with a phone code gets a second account. Joining the two is planned with the SMS set-up.
+Database: run `npm run migrate` once after deploying (adds 006).
+
 ## v1.13 - New colours and a clearer red circle (2026-12-28)
 - New colours from the logo: white pages, blue for everything you can press, and red only for danger (112, BangaSOS and warnings). Green now means open or safe. Dark screens have matching colours.
 - The red circle says "Kidnapped? In danger? PRESS HERE".

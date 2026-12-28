@@ -50,6 +50,10 @@ export function createMongoRepos() {
     async resetLoginFailures(id) {
       await User.updateOne({ _id: id }, { $set: { failedLogins: 0, lockedUntil: null } });
     },
+    /** Only for accounts with no checked number. */
+    async setContactPhone(id, contactPhone) {
+      return (await User.updateOne({ _id: id, phone: op({ $exists: false }) }, { $set: { contactPhone } })).matchedCount === 1;
+    },
     async setPassword(id, passwordHash, { mustChangePassword = false } = {}) {
       return plain(await User.findByIdAndUpdate(
         id,
@@ -238,17 +242,46 @@ export function createMongoRepos() {
     /** Adds someone only if the invite is live, there is room, and they are not already in. One atomic step. */
     async join({ inviteHash, now, max, member }) {
       return plain(await Circle.findOneAndUpdate({
-        inviteHash: String(inviteHash), inviteExpiresAt: op({ $gt: now }),
+        inviteHash: String(inviteHash), inviteExpiresAt: op({ $gt: now }), kind: op({ $ne: 'cluster' }),
         'members.userId': op({ $ne: String(member.userId) }), [`members.${max - 1}`]: op({ $exists: false }),
       }, { $push: { members: member } }, { returnDocument: 'after' }).lean());
     },
-    /** The next person to have joined takes over from an owner who leaves. An empty circle is deleted. */
+    async findByInvite(inviteHash, now) {
+      return plain(await Circle.findOne({ inviteHash: String(inviteHash), inviteExpiresAt: op({ $gt: now }) }).lean());
+    },
+    async listWaiting(userId) { return (await Circle.find({ 'pending.userId': String(userId) }).sort({ _id: 1 }).lean()).map(plain); },
+    /** Puts someone on a cluster's waiting list, once. One atomic step. */
+    async ask({ inviteHash, now, max, person }) {
+      return plain(await Circle.findOneAndUpdate({
+        inviteHash: String(inviteHash), inviteExpiresAt: op({ $gt: now }), kind: 'cluster',
+        'members.userId': op({ $ne: String(person.userId) }), 'pending.userId': op({ $ne: String(person.userId) }),
+        [`pending.${max - 1}`]: op({ $exists: false }),
+      }, { $push: { pending: person } }, { returnDocument: 'after' }).lean());
+    },
+    /** Moves someone from waiting to member, only if they are still waiting and there is room. One atomic step. */
+    async approve(id, { max, member }) {
+      return plain(await Circle.findOneAndUpdate({
+        _id: id, 'pending.userId': String(member.userId), [`members.${max - 1}`]: op({ $exists: false }),
+      }, { $pull: { pending: { userId: String(member.userId) } }, $push: { members: member } }, { returnDocument: 'after' }).lean());
+    },
+    async dropWaiting(id, userId) {
+      return (await Circle.updateOne({ _id: id, 'pending.userId': String(userId) }, { $pull: { pending: { userId: String(userId) } } })).matchedCount === 1;
+    },
+    async setLeader(id, userId, on, max) {
+      const who = String(userId);
+      if (!on) return (await Circle.updateOne({ _id: id }, { $pull: { leaders: who } })).matchedCount === 1;
+      if (await Circle.exists({ _id: id, leaders: who })) return true;
+      return (await Circle.updateOne({ _id: id, 'members.userId': who, leaders: op({ $ne: who }), [`leaders.${max - 1}`]: op({ $exists: false }) },
+        { $push: { leaders: who } })).matchedCount === 1;
+    },
+    /** A leader, or else the next person to have joined, takes over from an owner who leaves. An empty circle is deleted. */
     async removeMember(id, userId) {
-      const c = await Circle.findByIdAndUpdate(id, { $pull: { members: { userId: String(userId) } } }, { returnDocument: 'after' }).lean();
+      const c = await Circle.findByIdAndUpdate(id, { $pull: { members: { userId: String(userId) }, leaders: String(userId) } }, { returnDocument: 'after' }).lean();
       if (!c) return;
       if (!c.members.length) await Circle.deleteOne({ _id: id, members: op({ $size: 0 }) });
       else if (c.ownerId === userId) {
-        await Circle.updateOne({ _id: id, ownerId: String(userId) }, { $set: { ownerId: c.members[0].userId, inviteHash: null } });
+        const next = c.leaders?.[0] ?? c.members[0].userId;
+        await Circle.updateOne({ _id: id, ownerId: String(userId) }, { $set: { ownerId: next, inviteHash: null }, $pull: { leaders: next } });
       }
     },
     async checkIn(userId, at) {
@@ -279,8 +312,8 @@ export function createMongoRepos() {
     async setPosition(userId, position) {
       return (await CircleAlert.updateOne({ userId: String(userId), active: true }, { $set: { position } })).matchedCount === 1;
     },
-    async setTexted(id, texted) {
-      return plain(await CircleAlert.findByIdAndUpdate(id, { $set: { texted } }, { returnDocument: 'after' }).lean());
+    async setTexted(id, texted, emailed = 0) {
+      return plain(await CircleAlert.findByIdAndUpdate(id, { $set: { texted, emailed } }, { returnDocument: 'after' }).lean());
     },
     async end(userId, now) {
       return plain(await CircleAlert.findOneAndUpdate({ userId: String(userId), active: true },

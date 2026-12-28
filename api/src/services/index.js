@@ -36,8 +36,9 @@ export function buildServices({ env, logger, deps, secret }) {
   });
   const otp = createOtpService({ otpRepo, messenger, secret, demoMode: env.DEMO_MODE, logger, clock });
   const phoneCodesAvailable = sms.enabled || env.DEMO_MODE;
+  const emailCodesAvailable = email.enabled || env.DEMO_MODE;
   const auth = createAuthService({
-    userRepo, otp, passwords, tokens, audit, notifications, logger, phoneCodesAvailable, markTestData: env.DEMO_MODE, clock,
+    userRepo, otp, passwords, tokens, audit, notifications, logger, phoneCodesAvailable, emailCodesAvailable, markTestData: env.DEMO_MODE, clock,
   });
   const profiles = createProviderProfileService({ profileRepo, userRepo, audit, notifications, markTestData: env.DEMO_MODE, clock });
   const adminProviders = createAdminProviderService({ profileRepo, userRepo, audit, notifications, clock });
@@ -46,7 +47,7 @@ export function buildServices({ env, logger, deps, secret }) {
   const requests = createRequestService({ requestRepo, profileRepo, audit, notifications, markTestData: env.DEMO_MODE, clock });
   const complaints = createComplaintService({ complaintRepo, profileRepo, counterRepo, audit, notifications, markTestData: env.DEMO_MODE, clock });
   const circles = createCircleService({
-    circleRepo, alertRepo, userRepo, audit, notifications, textsOn: messenger.textsOn, markTestData: env.DEMO_MODE, clock,
+    circleRepo, alertRepo, userRepo, audit, notifications, textsOn: messenger.textsOn, emailOn: messenger.emailOn, markTestData: env.DEMO_MODE, clock,
   });
   const auditView = createAuditViewService({ auditModel });
   const authenticate = createAuthenticate({ tokens, userRepo });
@@ -55,6 +56,6 @@ export function buildServices({ env, logger, deps, secret }) {
 
   return {
     auth, profiles, adminProviders, auditView, directory, listings, requests, circles, complaints, messenger,
-    authenticate, identify, tokens, passwords, phoneCodesAvailable,
+    authenticate, identify, tokens, passwords, phoneCodesAvailable, emailCodesAvailable,
   };
 }

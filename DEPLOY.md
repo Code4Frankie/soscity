@@ -26,10 +26,11 @@ Nothing needs coding. Add the settings in Render > the service > **Environment**
 **Email (any company)**
 1. Open an account, verify your domain with them, and copy their SMTP host, port, user name and password.
 2. Set `EMAIL_PROVIDER=smtp`, `SMTP_URL=smtp://USER:PASSWORD@HOST:PORT`, and `EMAIL_FROM`, for example `SOSemergency <hello@yourdomain>`. In the user name and password write `@` as `%40`, `:` as `%3A` and `/` as `%2F`.
+   This also opens customer sign-up by email, and BangaSOS alerts by email.
 3. Render's **free** plan blocks ports 25, 465 and 587. Use port 2525 if the company offers it, or a paid Render plan.
 4. Optional: `STAFF_ALERT_EMAIL` gets a short note when a profile is waiting for review or a complaint comes in.
 
-**Check it:** with the same settings in a terminal, in `api/`: `npm run check-messages -- --phone 08012345678 --email you@example.com`. It sends one real message and says what went wrong if it fails. `/health` then shows `"phoneCodes":true` and `"email":true`.
+**Check it:** with the same settings in a terminal, in `api/`: `npm run check-messages -- --phone 08012345678 --email you@example.com`. It sends one real message and says what went wrong if it fails. `/health` then shows `"phoneCodes":true` and `"emailCodes":true`.
 If a setting is missing, the new version refuses to start and names it; Render keeps the old version running.
 
 ## Confirm it worked

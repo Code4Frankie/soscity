@@ -28,10 +28,16 @@ Circle name, who is in it, the name each person chose, and the time of their las
 During a live alert: one map point, replaced by each update and wiped when the alert ends. Alerts nobody ends stop showing after 24 hours. The record is deleted after 30 days.
 **For the lawyer:** consent wording on the join page, and use by people under 18.
 
+## Clusters
+A cluster holds up to 100 people (a street, estate, school or workplace). We store its name, each member's chosen name, who leads it and who is waiting to join.
+Members see each other's names and the leaders' numbers. During a live alert every member sees the person's name, number and location until it ends. The join page says this before anyone agrees. This was the owner's decision.
+Customers who sign up by email give an address, which other members never see, and a phone number that we do not check.
+**For the lawyer:** consent wording for clusters, schools and people under 18, and the risk of a dishonest member.
+
 ## Messages (texts and email)
 Texts go through Africa's Talking and emails through the company the owner chooses, so those companies receive the phone number or address and the words of each message.
 - Provider alerts name the service and area only. Customer texts name the provider and their public number.
-- A BangaSOS text holds the sender's chosen name and mobile number, never their location. It goes only to people in their circles; the join page says so.
+- A BangaSOS text holds the sender's chosen name and mobile number, never their location. It goes only to people in their circles and clusters, by text or email; the join page says so.
 - We keep daily counts, not copies of messages.
 **For the lawyer:** data-processing terms with both companies, and whether people may opt out of circle texts.
 

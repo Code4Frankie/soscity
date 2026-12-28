@@ -134,7 +134,7 @@ describe('BangaSOS texts', () => {
     const texts = inbox(t);
     expect(texts).toEqual([PHONES[1], PHONES[2]].map((p) => [intl(p),
       'SOS from Ade. They need help now. Call 08031110001. See where they are: https://sos.example/bangasos.html']));
-    expect((await mine(t, ada)).texts).toEqual({ state: 'done', texted: 2 });
+    expect((await mine(t, ada)).texts).toEqual({ state: 'done', texted: 2, emailed: 0 });
     await post(t, '/me/alert/safe', {}, ada);
     await t.idle();
     expect(inbox(t).map(([p, m]) => [p, m])).toEqual([PHONES[1], PHONES[2]].map((p) => [intl(p), 'SOSemergency: Ade has ended their SOS alert and says they are safe.']));
@@ -146,7 +146,7 @@ describe('BangaSOS texts', () => {
     for (let i = 0; i < 6; i += 1) {
       await post(t, '/me/alert', {}, ada);
       await t.idle();
-      expect((await mine(t, ada)).texts).toEqual({ state: 'done', texted: i < 5 ? 2 : 0 });
+      expect((await mine(t, ada)).texts).toEqual({ state: 'done', texted: i < 5 ? 2 : 0, emailed: 0 });
       await post(t, '/me/alert/safe', {}, ada);
       await t.idle();
     }
@@ -160,14 +160,14 @@ describe('BangaSOS texts', () => {
     t.sms.send = async () => { throw Object.assign(new Error('down'), { code: 'http_500' }); };
     expect((await post(t, '/me/alert', {}, ada)).status).toBe(200);
     await t.idle();
-    expect((await mine(t, ada)).texts).toEqual({ state: 'done', texted: 0 });
+    expect((await mine(t, ada)).texts).toEqual({ state: 'done', texted: 0, emailed: 0 });
     await post(t, '/me/alert/safe', {}, ada);
 
     let release;
     const gate = new Promise((r) => { release = r; });
     t.sms.send = async (...args) => { await gate; return send(...args); };
     await post(t, '/me/alert', {}, ada);
-    expect((await mine(t, ada)).texts).toEqual({ state: 'sending', texted: 0 });
+    expect((await mine(t, ada)).texts).toEqual({ state: 'sending', texted: 0, emailed: 0 });
     await post(t, '/me/alert/safe', {}, ada);
     release();
     await t.idle();

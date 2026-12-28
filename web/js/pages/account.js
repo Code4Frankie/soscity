@@ -16,7 +16,7 @@ export async function init(ctx) {
   }
 
   const roleName = { customer: 'Customer', provider: 'Service provider', admin: 'Admin' }[me.role];
-  const rows = [['Role', roleName], ['Mobile number', me.phone ?? 'Not set'], ['Email', me.email ?? 'Not set']];
+  const rows = [['Role', roleName], ['Mobile number', me.phone ?? (me.contactPhone ? `${me.contactPhone} (not checked)` : 'Not set')], ['Email', me.email ?? 'Not set']];
   if (me.accountType) rows.push(['Account type', label.accountType[me.accountType]]);
   const who = $('who');
   ui.clear(who);
@@ -30,7 +30,7 @@ export async function init(ctx) {
   }
   if (me.role === 'customer') {
     links.append(ui.h('a', { class: 'btn', href: 'request.html', text: 'Send a help request' }),
-      ui.h('a', { class: 'btn', href: 'bangasos.html', text: 'BangaSOS and my circles' }),
+      ui.h('a', { class: 'btn', href: 'bangasos.html', text: 'BangaSOS, circles and clusters' }),
       ui.h('a', { class: 'btn btn-quiet', href: 'index.html', text: 'Find a provider' }));
     try {
       const [places, { items }] = await Promise.all([loadPlaces(ctx), api.get('/me/requests', { auth: true })]);

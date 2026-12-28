@@ -42,7 +42,7 @@ describe('BangaSOS circles', () => {
     const outsider = (await people(t, 1, 3))[0];
     await ada.post('/me/alert', { position: POINT });
     const alertId = (await bola.get()).alerts[0].id;
-    expect(await outsider.get()).toEqual({ textsOn: true, circles: [], myAlert: null, alerts: [] });
+    expect(await outsider.get()).toMatchObject({ circles: [], waiting: [], myAlert: null, alerts: [] });
     for (const [path, body] of [[`/me/circles/${id}/invite`], [`/me/circles/${id}/leave`], [`/me/circles/${id}/remove`, { memberId: ada.id }], [`/circle-alerts/${alertId}/respond`, { response: 'seen' }]]) {
       expect((await outsider.post(path, body)).status).toBe(404);
     }

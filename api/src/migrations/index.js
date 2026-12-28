@@ -47,6 +47,12 @@ export const migrations = [
       await Counter.createIndexes();
     },
   },
+  {
+    name: '006-create-cluster-indexes',
+    up: async () => {
+      await Circle.createIndexes();
+    },
+  },
 ];
 
 export async function runMigrations({ MigrationModel, list = migrations, logger }) {

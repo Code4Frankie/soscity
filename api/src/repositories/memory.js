@@ -46,6 +46,13 @@ export function createMemoryRepos() {
       u.failedLogins = 0;
       u.lockedUntil = null;
     },
+    /** Only for accounts with no checked number. */
+    async setContactPhone(id, contactPhone) {
+      const u = users.get(id);
+      if (!u || u.phone) return false;
+      u.contactPhone = contactPhone;
+      return true;
+    },
     async setPassword(id, passwordHash, { mustChangePassword = false } = {}) {
       const u = users.get(id);
       Object.assign(u, { passwordHash, mustChangePassword, failedLogins: 0, lockedUntil: null, tokenVersion: u.tokenVersion + 1 });
@@ -233,7 +240,7 @@ export function createMemoryRepos() {
   const deep = (o) => (o ? structuredClone(o) : null);
   const circleRepo = {
     async create(data) {
-      const c = { id: newId(), inviteHash: null, inviteExpiresAt: null, isTestData: false, ...structuredClone(data) };
+      const c = { id: newId(), kind: 'circle', leaders: [], pending: [], inviteHash: null, inviteExpiresAt: null, isTestData: false, ...structuredClone(data) };
       circles.set(c.id, c);
       return deep(c);
     },
@@ -244,18 +251,52 @@ export function createMemoryRepos() {
     async setInvite(id, inviteHash, inviteExpiresAt) { Object.assign(circles.get(id), { inviteHash, inviteExpiresAt }); },
     /** Adds someone only if the invite is live, there is room, and they are not already in. */
     async join({ inviteHash, now, max, member }) {
-      const c = [...circles.values()].find((x) => x.inviteHash === inviteHash);
+      const c = [...circles.values()].find((x) => x.inviteHash === inviteHash && x.kind !== 'cluster');
       if (!c || c.inviteExpiresAt <= now || c.members.length >= max || c.members.some((m) => m.userId === member.userId)) return null;
       c.members.push({ ...member });
       return deep(c);
     },
-    /** The next person to have joined takes over from an owner who leaves. An empty circle is deleted. */
+    async findByInvite(inviteHash, now) { return deep([...circles.values()].find((c) => c.inviteHash === inviteHash && c.inviteExpiresAt > now)); },
+    async listWaiting(userId) { return [...circles.values()].filter((c) => c.pending.some((p) => p.userId === userId)).map(deep); },
+    /** Puts someone on a cluster's waiting list, once. */
+    async ask({ inviteHash, now, max, person }) {
+      const c = [...circles.values()].find((x) => x.inviteHash === inviteHash && x.kind === 'cluster');
+      if (!c || c.inviteExpiresAt <= now || c.pending.length >= max || [...c.pending, ...c.members].some((p) => p.userId === person.userId)) return null;
+      c.pending.push({ ...person });
+      return deep(c);
+    },
+    /** Moves someone from waiting to member, only if they are still waiting and there is room. */
+    async approve(id, { max, member }) {
+      const c = circles.get(id);
+      if (!c?.pending.some((p) => p.userId === member.userId) || c.members.length >= max) return null;
+      c.pending = c.pending.filter((p) => p.userId !== member.userId);
+      c.members.push({ ...member });
+      return deep(c);
+    },
+    async dropWaiting(id, userId) {
+      const c = circles.get(id);
+      const had = c?.pending.some((p) => p.userId === userId) ?? false;
+      if (had) c.pending = c.pending.filter((p) => p.userId !== userId);
+      return had;
+    },
+    async setLeader(id, userId, on, max) {
+      const c = circles.get(id);
+      const others = c.leaders.filter((l) => l !== userId);
+      if (on && (others.length >= max || !c.members.some((m) => m.userId === userId))) return false;
+      c.leaders = on ? [...others, userId] : others;
+      return true;
+    },
+    /** A leader, or else the next person to have joined, takes over from an owner who leaves. An empty circle is deleted. */
     async removeMember(id, userId) {
       const c = circles.get(id);
       if (!c) return;
       c.members = c.members.filter((m) => m.userId !== userId);
+      c.leaders = c.leaders.filter((l) => l !== userId);
       if (!c.members.length) circles.delete(id);
-      else if (c.ownerId === userId) Object.assign(c, { ownerId: c.members[0].userId, inviteHash: null });
+      else if (c.ownerId === userId) {
+        const next = c.leaders[0] ?? c.members[0].userId;
+        Object.assign(c, { ownerId: next, leaders: c.leaders.filter((l) => l !== next), inviteHash: null });
+      }
     },
     async checkIn(userId, at) {
       for (const c of circles.values()) for (const m of c.members) if (m.userId === userId) m.checkedInAt = at;
@@ -267,7 +308,7 @@ export function createMemoryRepos() {
     /** Returns { created } with the new alert, or null when one is already live. */
     async createIfNone(data) {
       if (live(data.userId)) return { created: null };
-      const a = { id: newId(), active: true, responses: [], texted: null, endedAt: null, position: null, isTestData: false, ...structuredClone(data) };
+      const a = { id: newId(), active: true, responses: [], texted: null, emailed: 0, endedAt: null, position: null, isTestData: false, ...structuredClone(data) };
       alerts.set(a.id, a);
       return { created: deep(a) };
     },
@@ -278,7 +319,7 @@ export function createMemoryRepos() {
         .sort(newest('createdAt')).map(deep);
     },
     async setPosition(userId, position) { const a = live(userId); if (a) a.position = position; return Boolean(a); },
-    async setTexted(id, texted) { const a = alerts.get(id); a.texted = texted; return deep(a); },
+    async setTexted(id, texted, emailed = 0) { const a = alerts.get(id); Object.assign(a, { texted, emailed }); return deep(a); },
     async end(userId, now) {
       const a = live(userId);
       if (!a) return null;

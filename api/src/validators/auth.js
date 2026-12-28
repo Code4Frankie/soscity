@@ -8,8 +8,17 @@ const COMMON = new Set(['password', 'password1', 'password12', 'password123', 'p
 // bcrypt only reads the first 72 bytes, so longer passwords are refused rather than silently cut.
 export const newPassword = Joi.string().min(10).max(72).custom((v, h) => (COMMON.has(v.toLowerCase()) ? h.error('any.invalid') : v)).required();
 
-export const otpRequestSchema = Joi.object({ phone, purpose: Joi.string().valid('login', 'register', 'reset').required() });
-export const otpVerifySchema = Joi.object({ phone, code });
+// Customers may use an email address in place of a phone number. Providers prove a phone.
+const email = Joi.string().trim().lowercase().max(254).email();
+const either = { phone: phone.optional(), email };
+export const otpRequestSchema = Joi.object({
+  ...either,
+  purpose: Joi.when('email', {
+    is: Joi.exist(), then: Joi.string().valid('login').required(), otherwise: Joi.string().valid('login', 'register', 'reset').required(),
+  }),
+}).xor('phone', 'email');
+export const otpVerifySchema = Joi.object({ ...either, code }).xor('phone', 'email');
+export const contactPhoneSchema = Joi.object({ phone });
 export const registerProviderSchema = Joi.object({
   phone, code, password: newPassword,
   accountType: Joi.string().valid('corporate', 'artisan').required(),

@@ -52,7 +52,7 @@ export function createApp({
     app[method](path, ...guards, ...handlers);
   };
 
-  route('get', '/health', 'public', liveness(env, services.phoneCodesAvailable, services.messenger.emailOn));
+  route('get', '/health', 'public', liveness(env, services.phoneCodesAvailable, services.messenger.emailOn, services.emailCodesAvailable));
   route('get', '/ready', 'public', readiness(isDbReady));
 
   const authLimiter = createRateLimiter(env.AUTH_RATE_LIMIT_PER_MIN);

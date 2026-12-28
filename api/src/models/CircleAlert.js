@@ -10,6 +10,7 @@ const schema = new mongoose.Schema({
   note: { type: String, default: '' },
   position: { type: position, default: null }, // latest point only: each update replaces the last, and ending the alert clears it
   texted: { type: Number, default: null }, // people texted; null until the texts have gone out
+  emailed: { type: Number, default: 0 },
   responses: { type: [response], default: [] },
   createdAt: { type: Date, default: Date.now },
   endedAt: { type: Date, default: null },

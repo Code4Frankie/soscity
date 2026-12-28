@@ -65,7 +65,7 @@ describe('sign-in page', () => {
   });
 
   test('when phone codes are off the page says so plainly', async () => {
-    const t = makeApp({ SMS_PROVIDER: 'none' });
+    const t = makeApp({ SMS_PROVIDER: 'none', EMAIL_PROVIDER: 'none' });
     const p = await openPage('signin.html', { app: t.app });
     p.$('c-phone').value = '08031234567';
     submit(p.$('customer-form'));

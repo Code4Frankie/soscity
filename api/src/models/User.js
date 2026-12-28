@@ -13,6 +13,8 @@ const schema = new mongoose.Schema(
     tokenVersion: { type: Number, default: 0 },
     mustChangePassword: { type: Boolean, default: false },
     phoneVerifiedAt: { type: Date },
+    emailVerifiedAt: { type: Date },
+    contactPhone: { type: String }, // typed by someone who signs in by email: never checked, never used to sign in
     isTestData: { type: Boolean, default: false },
   },
   { timestamps: true },

@@ -1,6 +1,6 @@
 import { validate } from '../validators/validate.js';
 import {
-  alertSchema, createCircleSchema, joinCircleSchema, positionSchema, removeMemberSchema, respondSchema,
+  alertSchema, createCircleSchema, inviteCodeSchema, joinCircleSchema, leaderSchema, positionSchema, removeMemberSchema, respondSchema,
 } from '../validators/circles.js';
 import { noBodySchema } from '../validators/providerProfile.js';
 import { goodId } from '../middleware/goodId.js';
@@ -17,6 +17,9 @@ export function registerCircleRoutes(route, { circles }) {
   });
   route('post', '/me/circles/join', customer, validate(joinCircleSchema), async (req, res) => {
     res.json(await circles.join({ ...who(req), input: req.body }));
+  });
+  route('post', '/me/circles/preview', customer, validate(inviteCodeSchema), async (req, res) => {
+    res.json(await circles.preview({ code: req.body.code }));
   });
   route('post', '/me/check-in', customer, validate(noBodySchema), async (req, res) => { res.json(await circles.checkIn(who(req))); });
 
@@ -36,6 +39,14 @@ export function registerCircleRoutes(route, { circles }) {
   });
   route('post', '/me/circles/:id/remove', customer, goodId, validate(removeMemberSchema), async (req, res) => {
     res.json(await circles.remove({ ...who(req), id: req.params.id, memberId: req.body.memberId }));
+  });
+  for (const answer of ['approve', 'decline']) {
+    route('post', `/me/circles/:id/${answer}`, customer, goodId, validate(removeMemberSchema), async (req, res) => {
+      res.json(await circles[answer]({ ...who(req), id: req.params.id, memberId: req.body.memberId }));
+    });
+  }
+  route('post', '/me/circles/:id/leaders', customer, goodId, validate(leaderSchema), async (req, res) => {
+    res.json(await circles.setLeader({ ...who(req), id: req.params.id, ...req.body }));
   });
   route('post', '/me/circles/:id/leave', customer, goodId, validate(noBodySchema), async (req, res) => {
     res.json(await circles.leave({ ...who(req), id: req.params.id }));

@@ -8,6 +8,7 @@ const ACTIONS = [
   'complaint.received', 'admin.complaints_viewed', 'admin.complaint_resolved',
   'request.created', 'request.accepted', 'request.released', 'request.completed', 'request.cancelled', 'request.widened',
   'circle.created', 'circle.invite_made', 'circle.joined', 'circle.left', 'circle.member_removed',
+  'circle.asked', 'circle.approved', 'circle.declined', 'circle.leader_changed', 'user.contact_phone_set',
   'circle.alert_raised', 'circle.alert_answered', 'circle.alert_ended',
 ];
 

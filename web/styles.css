@@ -97,6 +97,8 @@ ul.cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr
 .banga-logo { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 .banga-title { text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; padding: 1rem 1.2rem; margin-top: 0; }
 .banga-title .banga-logo { margin: 0; } .banga-title h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .banga-title p { margin: .5rem 0 0; }
+.cluster-call { background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; padding: 1.2rem; margin: 0 0 1.5rem; } .cluster-call h2 { margin-top: 0; } .cluster-call p { margin: 0; } .cluster-call .btn { margin-right: 0; }
+summary { font-weight: 700; cursor: pointer; padding: .6rem 0; color: var(--act); } h4 { margin: 0 0 .4rem; } .row .badge { margin-top: .2rem; }
 .steps { margin: 0; padding-left: 1.3rem; display: grid; gap: .7rem; } .lead { font-size: 1.15rem; }
 /* BangaSOS: the signal ring from the BangaSOS prototype, as one large round button. */
 .sos-button { font: inherit; font-size: 1.6rem; font-weight: 900; line-height: 1.15; color: #fff; background: #c8102e; border: .45rem solid #fff; border-radius: 50%; width: 17rem; height: 17rem; padding: .5rem; margin: 1.6rem auto; display: flex; flex-direction: column; gap: .4rem; align-items: center; justify-content: center; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; box-shadow: 0 0 0 .9rem rgb(200 16 46 / 20%); }
@@ -176,8 +178,10 @@ td.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85r
   [data-page="bangasos"] .split { grid-template-columns: 30rem minmax(0, 1fr); }
   [data-page="bangasos"] .side .sos-button { width: 19rem; height: 19rem; font-size: 1.9rem; margin: 1.5rem auto 2rem; }
   [data-page="bangasos"] .circle:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
-  [data-page="bangasos"] .circle, #start-form, #join-form { background: var(--surface); border: 1px solid var(--line) !important; border-radius: .5rem; padding: 1.5rem !important; margin-bottom: 1.5rem; margin-top: 0; }
-  #start-form h2, #join-form h2, .circle h3 { margin-top: 0; }
+  [data-page="bangasos"] .circle, #start-form, #cluster-form, #join-form { background: var(--surface); border: 1px solid var(--line) !important; border-radius: .5rem; padding: 1.5rem !important; margin-bottom: 1.5rem; margin-top: 0; }
+  .cluster-call { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.5rem 2rem; margin-bottom: 2rem; } .cluster-call .btn { margin-top: 0; flex: none; }
+  [data-page="bangasos"] .split > div > h2:not(:first-of-type) { margin-top: 2.5rem; } [data-page="bangasos"] .split > div > h2:first-of-type { margin-top: 0; } [data-page="bangasos"] .split > div > .hint { margin-bottom: 1rem; }
+  #cluster-form h2, #start-form h2, #join-form h2, .circle h3 { margin-top: 0; }
   #alerts-section { margin-bottom: 2rem; } #alerts-section h2 { margin-top: 0; }
 
   .save-bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 1rem 0; margin-top: 1.5rem; }

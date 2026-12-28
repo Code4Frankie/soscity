@@ -36,6 +36,10 @@ Search the Render logs for these. They never hold numbers or message text.
 - `sending_failed` with a `code`: `http_401` is a wrong key, `nobody_accepted` is usually a sender name that is not approved.
 "Accepted" means the provider took the message. It does not prove the phone received it, so also check their delivery reports.
 
+## Clusters
+Staff cannot see clusters or alerts. If someone reports a member they do not trust, tell them to ask a leader to remove that person, which ends their access at once. In danger, 112 first.
+- `email_code_limit_reached` in the logs: 200 sign-in codes went by email today. If the use looks real, tell the developer.
+
 ## Complaints (admins)
 Open **Complaints** every day. Handle **Unsafe or threatening** first. **Open provider** takes you to the profile, where you can suspend it. Then choose what you did and **Close complaint**. Closing a complaint does not suspend anyone by itself. Reports are deleted after 180 days.
 

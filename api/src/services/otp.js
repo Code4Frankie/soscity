@@ -14,7 +14,8 @@ export function createOtpService({ otpRepo, messenger, secret, demoMode = false,
   const codeHash = (ph, purpose, code) => hmac(codeKey, `${ph}:${purpose}:${code}`);
 
   return {
-    async request(phone, purpose) {
+    /** `phone` is a number, or an email address for customers who sign in by email. */
+    async request(phone, purpose, { byEmail = false } = {}) {
       const now = clock();
       const ph = phoneHash(phone);
 
@@ -32,9 +33,11 @@ export function createOtpService({ otpRepo, messenger, secret, demoMode = false,
         phoneHash: ph, purpose, codeHash: codeHash(ph, purpose, code),
         createdAt: now, expiresAt: new Date(now.getTime() + OTP_TTL_MS),
       });
-      if (messenger.textsOn) {
+      const words = `Your SOSemergency code is ${code}. It expires in 5 minutes. Do not share it with anyone.`;
+      if (byEmail) messenger.codeByEmail(phone, words);
+      else if (messenger.textsOn) {
         // Sent in the background, so the time taken never shows whether a code really went out.
-        messenger.code(phone, `Your SOSemergency code is ${code}. It expires in 5 minutes. Do not share it with anyone.`);
+        messenger.code(phone, words);
       }
       return demoMode ? { sent: true, demoCode: code } : { sent: true };
     },

@@ -1,6 +1,6 @@
 import { validate } from '../validators/validate.js';
 import {
-  otpRequestSchema, otpVerifySchema, registerProviderSchema, loginSchema, refreshSchema, changePasswordSchema, resetPasswordSchema,
+  otpRequestSchema, otpVerifySchema, registerProviderSchema, loginSchema, refreshSchema, changePasswordSchema, resetPasswordSchema, contactPhoneSchema,
 } from '../validators/auth.js';
 import { noBodySchema } from '../validators/providerProfile.js';
 
@@ -12,7 +12,7 @@ export function registerAuthRoutes(route, { auth, authLimiter }) {
     const r = await auth.requestOtp({ ...req.body, ctx: ctx(req) });
     res.status(202).json({
       status: 'accepted',
-      message: 'If this number can receive codes, a code is on its way.',
+      message: `If this ${req.body.email ? 'address' : 'number'} can receive codes, a code is on its way.`,
       ...(r.demoCode ? { demoCode: r.demoCode } : {}), // demo mode only
     });
   });
@@ -49,6 +49,10 @@ export function registerAuthRoutes(route, { auth, authLimiter }) {
 
   route('post', '/auth/password/change', ['provider', 'admin'], validate(changePasswordSchema), async (req, res) => {
     res.json(await auth.changePassword({ user: req.user, ...req.body, ctx: ctx(req) }));
+  });
+
+  route('put', '/me/contact-phone', ['customer'], validate(contactPhoneSchema), async (req, res) => {
+    res.json(await auth.setContactPhone({ user: req.user, phone: req.body.phone, ctx: ctx(req) }));
   });
 
   route('get', '/me', 'authenticated', async (req, res) => {

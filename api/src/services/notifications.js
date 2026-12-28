@@ -1,5 +1,5 @@
 import { categories, cities } from '../config/taxonomy.js';
-import { MAX_PROVIDERS_ALERTED } from '../config/messages.js';
+import { MAX_PROVIDERS_ALERTED, MAX_SOS_TEXTS } from '../config/messages.js';
 import { isOpenAt, nigeriaNow } from '../utils/openHours.js';
 
 const categoryName = (slug) => categories.find((c) => c.slug === slug)?.name ?? 'Help';
@@ -29,13 +29,28 @@ export function createNotifications({ messenger, userRepo, requestRepo, alertRep
     if (staffEmail) messenger.later(kind, () => messenger.notify({ kind, address: staffEmail, subject, words: `${subject}.${link(page)}` }));
   };
 
-  async function circlePhones(userId, members) {
+  /** Who to reach for an alert, most important first: circles, then cluster leaders, then other members. */
+  async function circlePeople(userId, circles) {
+    const order = (c, m) => (c.kind !== 'cluster' ? 0 : c.ownerId === m.userId || c.leaders.includes(m.userId) ? 1 : 2);
+    const members = circles.flatMap((c) => c.members.map((m) => ({ ...m, order: order(c, m) }))).sort((a, b) => a.order - b.order);
     const ids = [...new Set(members.map((m) => m.userId))].filter((id) => id !== userId);
-    const people = await Promise.all(ids.map((id) => userRepo.findById(id)));
+    const people = (await Promise.all(ids.map((id) => userRepo.findById(id)))).filter((u) => u?.status === 'active');
     return {
-      phones: people.filter((u) => u?.status === 'active').map((u) => u.phone),
+      // Only numbers and addresses that were proved with a code. A typed number could be a stranger's.
+      phones: people.map((u) => u.phone).filter(Boolean).slice(0, MAX_SOS_TEXTS),
+      addresses: people.filter((u) => u.email && u.emailVerifiedAt).map((u) => u.email),
       name: plainName(members.find((m) => m.userId === userId)?.name, 'Someone in your circle'),
     };
+  }
+
+  /** Texts and emails side by side: one failing must not stop the other. */
+  async function reachAll({ phones, addresses }, subject, words) {
+    const [texted, emailed] = await Promise.allSettled([
+      messenger.textsOn && phones.length ? messenger.urgent(phones, words) : 0,
+      messenger.emailOn && addresses.length ? messenger.urgentEmail(addresses, subject, words) : 0,
+    ]);
+    if (texted.status === 'rejected') messenger.failed('sos', texted.reason);
+    return { texted: texted.value ?? 0, emailed: emailed.value ?? 0 };
   }
 
   /** Wake people who are open or take call-outs. If nobody is, tell everyone rather than no one. */
@@ -51,11 +66,10 @@ export function createNotifications({ messenger, userRepo, requestRepo, alertRep
   }
 
   function tellSafe(alert, circles) {
-    if (!alert.texted) return;
+    if (!alert.texted && !alert.emailed) return;
     messenger.later('sos_ended', async () => {
-      const members = circles.filter((c) => alert.circleIds.includes(c.id)).flatMap((c) => c.members);
-      const { phones, name } = await circlePhones(alert.userId, members);
-      if (phones.length) await messenger.urgent(phones, `SOSemergency: ${name} has ended their SOS alert and says they are safe.`);
+      const people = await circlePeople(alert.userId, circles.filter((c) => alert.circleIds.includes(c.id)));
+      await reachAll(people, `${people.name} is safe`, `SOSemergency: ${people.name} has ended their SOS alert and says they are safe.`);
     });
   }
 
@@ -104,20 +118,37 @@ export function createNotifications({ messenger, userRepo, requestRepo, alertRep
       }
     },
 
-    /** Texts everyone in the person's circles at once, and records how many were reached so the page can say so. */
+    /** Clusters: the person who runs it hears about someone waiting, and that person hears when they are in. */
+    joinAsked(circle) {
+      messenger.later('cluster_asked', async () => {
+        const owner = await userRepo.findById(circle.ownerId);
+        await messenger.notify({ kind: 'cluster_asked', phone: owner?.phone, address: owner?.emailVerifiedAt && owner.email, subject: 'Someone wants to join your cluster',
+          words: `SOSemergency: someone wants to join ${plainName(circle.name, 'your cluster')}. Check who they are before you approve them.${link('bangasos.html')}` });
+      });
+    },
+    joinApproved(circle, userId) {
+      messenger.later('cluster_approved', async () => {
+        const person = await userRepo.findById(userId);
+        await messenger.notify({ kind: 'cluster_approved', phone: person?.phone, address: person?.emailVerifiedAt && person.email, subject: 'You are in the cluster',
+          words: `SOSemergency: you are now in ${plainName(circle.name, 'the cluster')}.${link('bangasos.html')}` });
+      });
+    },
+
+    /** Texts and emails everyone in the person's circles and clusters at once, and records how many were reached so the page can say so. */
     alertRaised(alert, circles) {
-      if (!messenger.textsOn) return;
+      if (!messenger.textsOn && !messenger.emailOn) return;
       messenger.later('sos', async () => {
-        let texted = 0;
+        let done = { texted: 0, emailed: 0 };
         try {
           const me = await userRepo.findById(alert.userId);
-          const { phones, name } = await circlePhones(alert.userId, circles.flatMap((c) => c.members));
-          if (phones.length && await messenger.mayTextSos(alert.userId)) {
-            texted = await messenger.urgent(phones, `SOS from ${name}. They need help now. Call ${local(me.phone)}. See where they are:${link('bangasos.html')}`);
+          const people = await circlePeople(alert.userId, circles);
+          const phone = me.phone ?? me.contactPhone;
+          if (await messenger.mayTextSos(alert.userId)) {
+            done = await reachAll(people, `SOS from ${people.name}`, `SOS from ${people.name}. They need help now.${phone ? ` Call ${local(phone)}.` : ''} See where they are:${link('bangasos.html')}`);
           }
         } finally {
-          const now = await alertRepo.setTexted(alert.id, texted);
-          if (now && !now.active) tellSafe(now, circles); // they pressed "I am safe" while the texts were going out
+          const now = await alertRepo.setTexted(alert.id, done.texted, done.emailed);
+          if (now && !now.active) tellSafe(now, circles); // they pressed "I am safe" while the messages were going out
         }
       });
     },

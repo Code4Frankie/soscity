@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: SOSemergency API
-  version: 0.9.0
+  version: 0.10.0
   description: |
     Emergency Services Channel by Frankiecode solutions.
     Every error has the shape { errorCode, message }. Sign-in failures are deliberately vague so they never reveal whether an account exists.
@@ -12,7 +12,7 @@ paths:
   /health:
     get:
       summary: Liveness check
-      description: Public. Reports status, version, whether demo mode is on, and whether phone codes are available.
+      description: Public. Reports status, version, whether demo mode is on, and which sign-in codes can be sent.
       responses:
         '200': { description: Service is running }
         '429': { $ref: '#/components/responses/Error' }
@@ -25,10 +25,10 @@ paths:
         '503': { $ref: '#/components/responses/Error' }
   /auth/otp/request:
     post:
-      summary: Ask for a one-time code by SMS
+      summary: Ask for a one-time code by SMS or email
       description: |
         Public, strictly rate limited. Always answers 202 with the same body, whether or not the number has an account,
-        whether or not a code was actually sent (resend cooldown 60 s, at most 5 per hour). 503 SMS_UNAVAILABLE when phone codes are off.
+        whether or not a code was actually sent (resend cooldown 60 s, at most 5 per hour). 503 SMS_UNAVAILABLE or EMAIL_UNAVAILABLE when that kind of code is off (see /health).
         In demo mode only, the body also holds demoCode.
       requestBody:
         required: true
@@ -36,10 +36,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [phone, purpose]
+              required: [purpose]
               additionalProperties: false
+              description: Exactly one of phone and email. Email works with purpose login only (customers).
               properties:
                 phone: { type: string, example: '08031234567', description: Nigerian mobile number }
+                email: { type: string, format: email }
                 purpose: { type: string, enum: [login, register, reset], description: "login = customers, register and reset = providers" }
       responses:
         '202': { description: Accepted }
@@ -47,7 +49,7 @@ paths:
         '503': { $ref: '#/components/responses/Error' }
   /auth/otp/verify:
     post:
-      summary: Customer sign-in with a phone code
+      summary: Customer sign-in with a phone or email code
       description: Public. The first valid code creates the customer account. Any failure is INVALID_CODE (401).
       requestBody:
         required: true
@@ -55,10 +57,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [phone, code]
+              required: [code]
               additionalProperties: false
+              description: Exactly one of phone and email, the same as in the request for the code.
               properties:
                 phone: { type: string }
+                email: { type: string, format: email }
                 code: { type: string, pattern: '^[0-9]{6}$' }
       responses:
         '200': { $ref: '#/components/responses/Session' }
@@ -199,6 +203,25 @@ paths:
       responses:
         '200': { description: The caller's own record, never the password hash }
         '401': { $ref: '#/components/responses/Error' }
+  /me/contact-phone:
+    put:
+      summary: Add a number people can call
+      description: Access - customer only. For people who signed up by email. It is never checked and always shown as not checked. 409 PHONE_ALREADY_CHECKED for accounts made with a phone code.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              additionalProperties: false
+              properties:
+                phone: { type: string }
+      responses:
+        '200': { description: The caller's own record }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
   /categories:
     get:
       summary: Service categories (groups and their selectable items)
@@ -716,6 +739,7 @@ paths:
               properties:
                 name: { type: string, maxLength: 40 }
                 yourName: { type: string, maxLength: 40 }
+                kind: { type: string, enum: [circle, cluster], default: circle, description: 'A circle is up to 12 people. A cluster is up to 100, approved by a leader.' }
       responses:
         '201': { description: 'The circles and live alerts this person can see' }
         '400': { $ref: '#/components/responses/Error' }
@@ -724,7 +748,7 @@ paths:
   /me/circles/join:
     post:
       summary: Join with an invite code
-      description: Access - customer only. Codes last 48 hours and stop working when a new one is made.
+      description: Access - customer only. For a circle this joins at once and the code lasts 48 hours. For a cluster it asks the leaders, and the code lasts 14 days. Codes stop working when a new one is made.
       security: [{ bearer: [] }]
       requestBody:
         required: true
@@ -745,7 +769,7 @@ paths:
   /me/circles/{id}/invite:
     post:
       summary: Make an invite code
-      description: Access - customer only. Owner of the circle only. The code is shown once.
+      description: Access - customer only. Owner of a circle, or a leader of a cluster. The code is shown once.
       security: [{ bearer: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { type: string } }
@@ -757,7 +781,7 @@ paths:
   /me/circles/{id}/remove:
     post:
       summary: Remove a member
-      description: Access - customer only. Owner of the circle only.
+      description: Access - customer only. The owner, or a cluster leader for members who are not leaders.
       security: [{ bearer: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { type: string } }
@@ -771,6 +795,91 @@ paths:
               additionalProperties: false
               properties:
                 memberId: { type: string }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/circles/preview:
+    post:
+      summary: What an invite is for
+      description: Access - customer only. Gives the name and kind (circle or cluster) before someone joins.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              additionalProperties: false
+              properties:
+                code: { type: string }
+      responses:
+        '200': { description: name and kind }
+        '400': { $ref: '#/components/responses/Error' }
+  /me/circles/{id}/approve:
+    post:
+      summary: Let someone into a cluster
+      description: Access - customer only. Leaders of the cluster only. From then on the person sees alerts and locations.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [memberId]
+              additionalProperties: false
+              properties:
+                memberId: { type: string }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/circles/{id}/decline:
+    post:
+      summary: Turn away someone who asked
+      description: Access - customer only. Leaders of the cluster only. The person is not told.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [memberId]
+              additionalProperties: false
+              properties:
+                memberId: { type: string }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/circles/{id}/leaders:
+    post:
+      summary: Choose leaders
+      description: Access - customer only. Owner of the cluster only. Up to 3 leaders including the owner.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [memberId, leader]
+              additionalProperties: false
+              properties:
+                memberId: { type: string }
+                leader: { type: boolean }
       responses:
         '200': { description: 'The circles and live alerts this person can see' }
         '400': { $ref: '#/components/responses/Error' }
@@ -860,7 +969,7 @@ paths:
               required: [response]
               additionalProperties: false
               properties:
-                response: { type: string, enum: [seen, coming] }
+                response: { type: string, enum: [seen, coming, called] }
       responses:
         '200': { description: 'The circles and live alerts this person can see' }
         '400': { $ref: '#/components/responses/Error' }

@@ -11,23 +11,34 @@ const registrationFailed = () => new AppError(400, 'REGISTRATION_FAILED',
   'We could not complete your registration. Please check your details, or try signing in instead.');
 
 export const toPublicUser = (u) => ({
-  id: u.id, role: u.role, phone: u.phone ?? null, email: u.email ?? null,
+  id: u.id, role: u.role, phone: u.phone ?? null, contactPhone: u.contactPhone ?? null, email: u.email ?? null,
   accountType: u.accountType ?? null, mustChangePassword: Boolean(u.mustChangePassword),
 });
 const sessionUser = (u) => ({ id: u.id, role: u.role, mustChangePassword: Boolean(u.mustChangePassword) });
 
 export function createAuthService({
-  userRepo, otp, passwords, tokens, audit, notifications, logger, phoneCodesAvailable, markTestData = false,
+  userRepo, otp, passwords, tokens, audit, notifications, logger, phoneCodesAvailable, emailCodesAvailable = false, markTestData = false,
   clock = () => new Date(),
 }) {
+  const isOpen = (user) => !user || (user.role === 'customer' && user.status === 'active');
+
+  async function requestEmailCode(email, ctx) {
+    if (!emailCodesAvailable) throw new AppError(503, 'EMAIL_UNAVAILABLE', 'Email codes are not available yet. Please try again later.');
+    // Providers and admins have passwords, so an email code never opens their accounts.
+    const result = isOpen(await userRepo.findByEmail(email)) ? await otp.request(email, 'login', { byEmail: true }) : { sent: false };
+    await audit({ ctx, actorRole: 'anonymous', action: 'auth.otp_requested', meta: { sent: result.sent, byEmail: true } });
+    return result;
+  }
+
   return {
-    async requestOtp({ phone, purpose, ctx }) {
+    async requestOtp({ phone, email, purpose, ctx }) {
+      if (email) return requestEmailCode(email, ctx);
       if (!phoneCodesAvailable) {
         throw new AppError(503, 'SMS_UNAVAILABLE', 'Phone codes are not available yet. Please try again later.');
       }
       const existing = await userRepo.findByPhone(phone);
       const allowed = {
-        login: !existing || (existing.role === 'customer' && existing.status === 'active'),
+        login: isOpen(existing),
         register: !existing,
         reset: existing?.role === 'provider' && existing.status === 'active', // admins get a new password from the owner
       }[purpose];
@@ -36,24 +47,26 @@ export function createAuthService({
       return result;
     },
 
-    /** Customers sign in with a phone code only (no password). First successful code creates the account. */
-    async verifyCustomerOtp({ phone, code, ctx }) {
+    /** Customers sign in with a code only (no password), by phone or by email. The first successful code creates the account. */
+    async verifyCustomerOtp({ phone, email, code, ctx }) {
+      const find = () => (email ? userRepo.findByEmail(email) : userRepo.findByPhone(phone));
       const failed = async () => {
         await audit({ ctx, actorRole: 'anonymous', action: 'auth.login_failed', meta: { viaCode: true } });
         throw invalidCode();
       };
-      if (!(await otp.verify(phone, 'login', code))) return failed();
+      if (!(await otp.verify(email ?? phone, 'login', code))) return failed();
 
-      let user = await userRepo.findByPhone(phone);
-      if (user && (user.role !== 'customer' || user.status !== 'active')) return failed();
+      let user = await find();
+      if (!isOpen(user)) return failed();
       let created = false;
       if (!user) {
         try {
-          user = await userRepo.create({ phone, role: 'customer', phoneVerifiedAt: clock(), isTestData: markTestData });
+          const proven = email ? { email, emailVerifiedAt: clock() } : { phone, phoneVerifiedAt: clock() };
+          user = await userRepo.create({ ...proven, role: 'customer', isTestData: markTestData });
           created = true;
         } catch (err) {
           if (err.code !== 'DUPLICATE') throw err;
-          user = await userRepo.findByPhone(phone);
+          user = await find();
           if (!user || user.role !== 'customer') return failed();
         }
       }
@@ -189,6 +202,15 @@ export function createAuthService({
         targetType: 'user', targetRef: user.id,
       });
       return { ...session, user: sessionUser(updated) };
+    },
+
+    /** A number people can call, from someone who signs in by email. It is always shown as not checked. */
+    async setContactPhone({ user, phone, ctx }) {
+      if (!(await userRepo.setContactPhone(user.id, phone))) {
+        throw new AppError(409, 'PHONE_ALREADY_CHECKED', 'Your number was checked when you signed in, so it cannot be changed here.');
+      }
+      await audit({ ctx, actorRole: 'customer', actorRef: user.id, action: 'user.contact_phone_set', targetType: 'user', targetRef: user.id });
+      return toPublicUser(await userRepo.findById(user.id));
     },
 
     async me(callerId) {

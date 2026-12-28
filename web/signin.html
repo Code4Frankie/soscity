@@ -22,7 +22,7 @@
   </header>
   <main id="main" class="" tabindex="-1">
     <div id="notice" class="notice" tabindex="-1" hidden></div>
-    <h1>Sign in</h1>
+    <h1>Sign in or sign up</h1>
     <div id="urgent" class="notice notice-error" hidden>
       <p><strong>In danger now? Call 112 first.</strong> BangaSOS works once you have signed in and added people you trust.</p>
       <a class="btn btn-danger btn-big" href="tel:112">Call 112 now</a>
@@ -34,9 +34,17 @@
 
     <form id="customer-form" novalidate>
       <div id="step-phone">
-        <label for="c-phone">Mobile number</label>
-        <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567">
-        <p class="hint">We send a 6-digit code by SMS. No password needed.</p>
+        <div id="by-phone">
+          <label for="c-phone">Mobile number</label>
+          <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567">
+          <p class="hint">We send a 6-digit code by SMS. No password needed. New here? The code creates your account.</p>
+        </div>
+        <div id="by-email" hidden>
+          <label for="c-email">Email address</label>
+          <input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none">
+          <p class="hint">We email you a 6-digit code. No password needed. New here? The code creates your account.</p>
+        </div>
+        <button id="c-swap" class="btn btn-quiet btn-small" type="button" hidden>Use my email address instead</button>
         <label class="check" for="c-keep"><input id="c-keep" type="checkbox"> Keep me signed in on this device</label>
         <p class="hint">Leave this empty on a shared device.</p>
         <button id="c-send" class="btn" type="submit">Send code</button>
@@ -45,7 +53,7 @@
         <label for="c-code">6-digit code</label>
         <input id="c-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
         <button id="c-verify" class="btn" type="submit">Sign in</button>
-        <button id="c-back" class="btn btn-quiet" type="button">Use a different number</button>
+        <button id="c-back" class="btn btn-quiet" type="button">Go back</button>
       </div>
     </form>
 
