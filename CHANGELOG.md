@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.14.1 - Clusters for friends too (2026-12-28)
+- The wording now says a cluster can also be a circle of friends and mutuals. How clusters work has not changed.
+No new database changes and no new settings.
+
 ## v1.14 - Clusters and sign-up by email (2026-12-28)
 Clusters
 - **A cluster is a street, estate, school or workplace** of up to 100 people who look out for each other. A person can be in 3.

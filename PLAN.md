@@ -1,4 +1,4 @@
-# SOSemergency - Phase Plan v1.14
+# SOSemergency - Phase Plan v1.14.1
 
 Launch: Lagos and Abuja | Go-live: 28 Jan 2027
 SOSemergency is a directory and request channel. It does not replace 112.

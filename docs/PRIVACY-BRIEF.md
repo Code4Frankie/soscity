@@ -29,7 +29,7 @@ During a live alert: one map point, replaced by each update and wiped when the a
 **For the lawyer:** consent wording on the join page, and use by people under 18.
 
 ## Clusters
-A cluster holds up to 100 people (a street, estate, school or workplace). We store its name, each member's chosen name, who leads it and who is waiting to join.
+A cluster holds up to 100 people (a street, estate, school, workplace, or circle of friends and mutuals). We store its name, each member's chosen name, who leads it and who is waiting to join.
 Members see each other's names and the leaders' numbers. During a live alert every member sees the person's name, number and location until it ends. The join page says this before anyone agrees. This was the owner's decision.
 Customers who sign up by email give an address, which other members never see, and a phone number that we do not check.
 **For the lawyer:** consent wording for clusters, schools and people under 18, and the risk of a dishonest member.

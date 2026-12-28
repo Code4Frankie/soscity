@@ -31,7 +31,7 @@ const schema = Joi.object({
   DEMO_MODE: Joi.boolean().default(false),
   ALLOW_DEMO_IN_PRODUCTION: Joi.boolean().default(false),
   ALLOW_SEED: Joi.boolean().default(false),
-  APP_VERSION: Joi.string().default('0.8.0'),
+  APP_VERSION: Joi.string().default('0.8.1'),
 }).unknown(true);
 
 /**
