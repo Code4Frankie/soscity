@@ -27,6 +27,10 @@ export async function init(ctx) {
     } catch { ui.say(notice, 'info', 'That provider is not available any more. Your request will go to everyone who covers your area.'); }
   }
 
+  const warn = () => { $('serious').hidden = $('category').value !== 'kidnapped-missing'; };
+  $('category').addEventListener('change', warn);
+  warn();
+
   const geo = win.navigator?.geolocation;
   $('locate-box').hidden = !geo;
   $('locate').addEventListener('click', async () => {

@@ -25,7 +25,7 @@ describe('provider profile page', () => {
     const t = newApp();
     const p = await pageAs('provider.html', t, await providerSession(t));
     expect(p.$('categories').querySelectorAll('fieldset')).toHaveLength(7);
-    expect(p.$('categories').querySelectorAll('input[type="checkbox"]')).toHaveLength(32);
+    expect(p.$('categories').querySelectorAll('input[type="checkbox"]')).toHaveLength(33);
     expect(p.$('coverage').querySelectorAll('fieldset')).toHaveLength(2);
     expect(p.$('area-abuja-wuse')).not.toBeNull();
     expect(p.$('hours').querySelectorAll('input[type="time"]')).toHaveLength(14);

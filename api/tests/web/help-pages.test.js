@@ -40,7 +40,7 @@ test('hostile provider text is shown as text on every public page', async () => 
   await t.repos.profileRepo.setStatus(p.id, 'verified', { displayName: '<img src=x onerror=alert(1)>', description: '<script>x</script>' });
   for (const args of [['index.html', {}], ['service.html', { search: `?id=${p.id}` }]]) {
     const page = await openPage(args[0], { app: t.app, ...args[1] });
-    expect(page.doc.querySelector('main img, main script')).toBeNull();
+    expect(page.doc.querySelector('main img:not(.banga-logo), main script')).toBeNull();
     expect(text(page.doc.body)).toContain('<img src=x');
   }
 });

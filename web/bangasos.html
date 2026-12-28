@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BangaSOS - SOSemergency</title>
   <meta name="description" content="Alert the people you trust with one button.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="bangasos">
@@ -12,15 +14,20 @@
   <div class="sos">
     <div class="sos-stripe" aria-hidden="true"></div>
     <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <a id="bar-sos" class="sos-call bar-sos" href="bangasos.html">BangaSOS</a>
       <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
   </div>
   <header class="bar">
-    <a class="brand" href="index.html">SOSemergency</a>
+    <a class="brand" href="index.html"><img src="img/icon.svg" alt="" width="44" height="44">SOSemergency</a>
     <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
   </header>
   <main id="main" class="" tabindex="-1">
     <div id="notice" class="notice" tabindex="-1" hidden></div>
-    <h1>BangaSOS</h1>
+    <div class="banga banga-title">
+      <img class="banga-logo" src="img/logo-wide.svg" alt="" width="230" height="76">
+      <h1>BangaSOS</h1>
+      <p>One button alerts the people you trust.</p>
+    </div>
     <section id="alerts-section" hidden><h2>Someone needs help</h2><ul id="alerts" class="list cards"></ul></section>
 
     <div class="split">
@@ -51,6 +58,7 @@
       <button id="check-in" class="btn btn-quiet" type="button">Tell my circles I am OK</button>
       <p class="hint">Shares the time only, not where you are.</p>
     </section>
+    <p><a href="missing.html">Has someone been kidnapped, or gone missing?</a></p>
 
     </div>
     <div>
@@ -73,7 +81,7 @@
     </div>
     </div>
   </main>
-  <footer><p>SOSemergency, by <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a>. Lagos and Abuja.</p></footer>
+  <footer><p>Banga SOS Emergency System by Frankiecode Solutions LTD. <a href="https://www.frankiecode.org.ng">www.frankiecode.org.ng</a></p></footer>
   <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
   <script src="config.js"></script>
   <script type="module" src="js/boot.js"></script>

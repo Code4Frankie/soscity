@@ -65,6 +65,9 @@ export async function init(ctx) {
     $('live').textContent = `${places.category(r.category)} in ${places.place(r)}. Sent ${ago(r.createdAt)}.`;
     const box = $('request');
     ui.clear(box);
+    if (r.category === 'kidnapped-missing' && !['completed', 'cancelled'].includes(r.status)) {
+      box.append(ui.h('p', { class: 'notice notice-error', text: 'This does not reach the police. Call 112 or go to the nearest police station now.' }));
+    }
     if (r.status === 'open') {
       box.append(ui.h('p', { text: waitingText(r) }),
       ui.h('p', { text: 'Keep this page open. It updates by itself.' }));

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Send a help request - SOSemergency</title>
   <meta name="description" content="Ask checked emergency providers near you for help.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="request">
@@ -12,10 +14,11 @@
   <div class="sos">
     <div class="sos-stripe" aria-hidden="true"></div>
     <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <a id="bar-sos" class="sos-call bar-sos" href="bangasos.html">BangaSOS</a>
       <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
   </div>
   <header class="bar">
-    <a class="brand" href="index.html">SOSemergency</a>
+    <a class="brand" href="index.html"><img src="img/icon.svg" alt="" width="44" height="44">SOSemergency</a>
     <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
   </header>
   <main id="main" class="" tabindex="-1">
@@ -57,6 +60,8 @@
       <input id="name" name="name" autocomplete="given-name" maxlength="60">
       </div>
       </div>
+      <p id="serious" class="notice notice-error" hidden><strong>Call 112 or go to the police first.</strong> This request does not reach the police.
+        Several providers can read what you write, so leave out names, ransom demands and what the police told you.</p>
       <button id="send" class="btn btn-danger btn-big" type="submit">Send request</button>
     </form>
     <div class="side">
@@ -72,7 +77,7 @@
     </div>
     </div>
   </main>
-  <footer><p>SOSemergency, by <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a>. Lagos and Abuja.</p></footer>
+  <footer><p>Banga SOS Emergency System by Frankiecode Solutions LTD. <a href="https://www.frankiecode.org.ng">www.frankiecode.org.ng</a></p></footer>
   <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
   <script src="config.js"></script>
   <script type="module" src="js/boot.js"></script>

@@ -5,11 +5,11 @@ import { WEB_DIR } from './harness.js';
 
 const pages = fs.readdirSync(WEB_DIR).filter((f) => f.endsWith('.html'));
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
-const VALID_PAGES = ['home', 'signin', 'register', 'account', 'provider', 'admin', 'audit', 'service', 'request', 'track', 'inbox', 'listings', 'bangasos', 'reset', 'complaints'];
+const VALID_PAGES = ['home', 'signin', 'register', 'account', 'provider', 'admin', 'audit', 'service', 'request', 'track', 'inbox', 'listings', 'bangasos', 'reset', 'complaints', 'missing'];
 
 describe('web: every page follows the rules the content-security policy and accessibility need', () => {
-  test('there are fifteen pages', () => expect(pages.sort()).toEqual(
-    ['account.html', 'admin.html', 'audit.html', 'bangasos.html', 'complaints.html', 'inbox.html', 'index.html', 'listings.html', 'provider.html', 'register.html', 'request.html', 'reset.html', 'service.html', 'signin.html', 'track.html'],
+  test('there are sixteen pages', () => expect(pages.sort()).toEqual(
+    ['account.html', 'admin.html', 'audit.html', 'bangasos.html', 'complaints.html', 'inbox.html', 'index.html', 'listings.html', 'missing.html', 'provider.html', 'register.html', 'request.html', 'reset.html', 'service.html', 'signin.html', 'track.html'],
   ));
 
   test.each(pages)('%s', (file) => {

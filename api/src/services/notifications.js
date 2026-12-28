@@ -62,7 +62,7 @@ export function createNotifications({ messenger, userRepo, requestRepo, alertRep
   return {
     requestOpened(request, providers) {
       messenger.later('request_open', async () => {
-        const words = `SOSemergency: someone needs ${categoryName(request.category)} in ${areaName(request.city, request.area)}. Be first to accept:${link('inbox.html')}`;
+        const words = `SOSemergency: new request: ${categoryName(request.category)} in ${areaName(request.city, request.area)}. Be first to accept:${link('inbox.html')}`;
         const told = await Promise.all(whoToAlert(providers).map(async (p) => {
           const owner = await account(p);
           if (owner?.status !== 'active' || !(await messenger.mayAlertProvider(p.id))) return false;

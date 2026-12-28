@@ -91,7 +91,7 @@ test('names from other people are shown as text, and removing someone asks first
   const { ada } = await twoFriends(t);
   [...t.repos._stores.circles.values()][0].members[1].name = '<img src=x>';
   const page = await pageAs('bangasos.html', t, ada);
-  expect(page.doc.querySelector('main img')).toBeNull();
+  expect(page.doc.querySelector('main img:not(.banga-logo)')).toBeNull();
   page.doc.querySelector('[aria-label^="Remove"]').click();
   expect([...t.repos._stores.circles.values()][0].members).toHaveLength(2);
   page.$('circles').querySelector('.row [data-action="confirm"]').click();

@@ -49,6 +49,12 @@ They use **Forgot your password?** on the sign-in page. A code goes to their sig
 4. Use **Suspend profile** (it asks you to confirm) for complaints or suspected fraud. **Reinstate for review** puts it back in the queue.
 Every action and every view of a profile is recorded in the **Audit log**.
 
+## Kidnapped or missing (admins)
+- Approve "Kidnapped or missing person" only for a body you have confirmed by calling a number you found yourself, not the one on the profile. A false responder here could cost a life. If in doubt, send it back.
+- Until one is approved, the page tells people to call 112 and offers no request.
+- Add the real police numbers for Lagos and Abuja as listings under Police, or the page has only 112 to show.
+- SOSemergency does not search for people. Send anyone who contacts staff about this to 112 or the nearest police station.
+
 ## Government listings (admins)
 Open **Listings** and choose **Add a listing**. Phone each number yourself before saving: a listing is public at once. **Hide** takes it out of search without deleting it.
 

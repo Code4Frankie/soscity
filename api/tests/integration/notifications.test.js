@@ -23,7 +23,7 @@ describe('help request alerts', () => {
     await clear(t);
     const { token } = (await post(t, '/requests', REQUEST)).body;
     await t.idle();
-    expect(inbox(t)).toEqual([[intl(ONE), 'SOSemergency: someone needs Towing & recovery in Ikeja. Be first to accept: https://sos.example/inbox.html']]);
+    expect(inbox(t)).toEqual([[intl(ONE), 'SOSemergency: new request: Towing & recovery in Ikeja. Be first to accept: https://sos.example/inbox.html']]);
     expect((await post(t, '/requests/track', { token })).body.alerted).toBe(1);
 
     const [id] = t.repos._stores.requests.keys();

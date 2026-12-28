@@ -2,6 +2,7 @@ import { createSessionStore } from './session.js';
 import { createApi } from './api.js';
 import { createUi } from './ui.js';
 import { renderNav } from './nav.js';
+import { addEyes } from './eye.js';
 
 const HOME_FOR = { customer: 'account.html', provider: 'provider.html', admin: 'admin.html' };
 
@@ -51,6 +52,6 @@ export function buildContext({ doc, win, fetchFn, storage, lasting = null, base 
     doc.addEventListener('visibilitychange', () => { if (!doc.hidden) fn(); });
   };
 
-  ctx.start = () => renderNav(ctx);
+  ctx.start = () => { renderNav(ctx); addEyes(ctx); };
   return ctx;
 }

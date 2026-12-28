@@ -1,9 +1,9 @@
-# SOSemergency - Phase Plan v1.11
+# SOSemergency - Phase Plan v1.12
 
 Launch: Lagos and Abuja | Go-live: 28 Jan 2027
 SOSemergency is a directory and request channel. It does not replace 112.
 
-## Status on 27 Dec 2026
+## Status on 28 Dec 2026
 | Phase | State |
 |---|---|
 | 0 Foundation | Done, pushed, CI green |
@@ -14,7 +14,8 @@ SOSemergency is a directory and request channel. It does not replace 112.
 | 5 Emergency requests, tracking, provider inbox | Done (v1.8) |
 | BangaSOS button and trusted circles | Done (v1.9) |
 | 6 Texts, email, alerts, complaints, password reset | Done (v1.10), waiting for account keys |
-| Desktop layouts for every page | Done (v1.11) - owner to apply, push and confirm green |
+| Desktop layouts for every page | Done (v1.11) |
+| New logo, bigger BangaSOS, "Kidnapped or missing?" page | Done (v1.12) - owner to apply, push and confirm green |
 
 The API is about three weeks ahead of the first plan, and the web screens for everything built so far now exist.
 
@@ -33,7 +34,8 @@ The API is about three weeks ahead of the first plan, and the web screens for ev
 4. **Pages not yet tried on a real phone.** The main journey was run in desktop Chrome at phone size. Owner to try each release on a phone.
 5. **Providers are alerted only once texts or email are switched on.** Until then they see a request only while SOSemergency is open, and the pages tell customers to call.
 6. **Legal review.** Privacy brief and terms need a qualified person before launch.
-7. **Budget.** Free tiers cover most hosting; an always-on API plan and SMS credits are the real costs.
+7. **Kidnapped or missing.** Real police numbers must be added as listings, responders vetted with great care, and the advice checked by the police or another qualified person before launch.
+8. **Budget.** Free tiers cover most hosting; an always-on API plan and SMS credits are the real costs.
 
 ## Approval gates (unchanged)
 Any paid service or account, anything touching production data, legal or medical wording (draft only).

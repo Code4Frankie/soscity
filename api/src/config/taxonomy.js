@@ -15,7 +15,7 @@ export const categoryGroups = [
   ]),
   group('security', 'Security', [
     ['security-guards', 'Security guards'], ['alarm-cctv', 'Alarm & CCTV'],
-    ['escort-protection', 'Escort & close protection'],
+    ['escort-protection', 'Escort & close protection'], ['kidnapped-missing', 'Kidnapped or missing person'],
   ]),
   group('fire-rescue', 'Fire & rescue', [
     ['fire-service', 'Fire service'], ['rescue-recovery', 'Rescue & recovery'],
@@ -43,6 +43,9 @@ export const categories = categoryGroups.flatMap((g) => [
 
 /** Providers pick from these only (not from the groups). */
 export const leafCategorySlugs = new Set(categoryGroups.flatMap((g) => g.items.map(([slug]) => slug)));
+
+/** Lives depend on who answers these, so adding one always goes back to staff for review. */
+export const sensitiveCategories = new Set(['kidnapped-missing']);
 
 const city = (slug, name, areas) => ({ slug, name, areas: areas.map(([s, n]) => ({ slug: s, name: n })) });
 

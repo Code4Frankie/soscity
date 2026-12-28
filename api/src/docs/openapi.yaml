@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: SOSemergency API
-  version: 0.8.0
+  version: 0.9.0
   description: |
     Emergency Services Channel by Frankiecode solutions.
     Every error has the shape { errorCode, message }. Sign-in failures are deliberately vague so they never reveal whether an account exists.
@@ -224,6 +224,7 @@ paths:
       summary: Save the profile (replaces the whole profile)
       description: |
         Access - provider only. Only displayName is required to save a draft; omitted fields are cleared.
+        A verified provider who adds kidnapped-missing goes back to pending_review.
         status, owner and account type cannot be set here. A verified profile goes back to review if displayName or cacNumber changes.
         Suspended profiles answer 403 PROFILE_SUSPENDED.
       security: [{ bearer: [] }]

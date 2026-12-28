@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.12 - New logo, bigger BangaSOS, kidnapped or missing (2026-12-28)
+- New SOS banga logo, in `web/img/`, and the logo's blue across the top of every page.
+- **BangaSOS stands out:** a button beside Call 112 on every page, a large panel on the home page, and a bigger button on its own page. Providers and admins do not see it, because circles belong to customer accounts.
+- **New page, "Kidnapped or missing?":** call 112 first, what to do now, police and rescue numbers from the listings, and a missing person notice to share on WhatsApp. The notice is made on the device and never sent to SOSemergency.
+- New service, "Kidnapped or missing person". The page offers a help request only once a checked provider for it has joined, and always says that a request does not reach the police.
+- A verified provider who adds this service goes back to staff for review.
+- New request alerts now read "new request: Towing & recovery in Ikeja, Lagos".
+- An eye button on every password field shows or hides what was typed. The password is hidden again when the form is sent.
+- New footer: Banga SOS Emergency System by Frankiecode Solutions LTD.
+The advice on the new page is a draft. Have the police or another qualified person check it before launch.
+No database changes and no new settings.
+
 ## v1.11 - Desktop layouts (2026-12-27)
 - From 960 pixels wide, every page now uses the space: menu on the right, search beside results, forms in two columns, details beside actions, and staff lists that line up. Phone layouts are unchanged.
 - The provider profile keeps its Save buttons in view on a desktop.

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kidnapped or missing? - SOSemergency</title>
+  <meta name="description" content="What to do now if someone has been kidnapped or is missing.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="missing">
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="sos">
+    <div class="sos-stripe" aria-hidden="true"></div>
+    <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <a id="bar-sos" class="sos-call bar-sos" href="bangasos.html">BangaSOS</a>
+      <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html"><img src="img/icon.svg" alt="" width="44" height="44">SOSemergency</a>
+    <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
+  </header>
+  <main id="main" class="" tabindex="-1">
+    <div id="notice" class="notice" tabindex="-1" hidden></div>
+    <h1>Kidnapped or missing?</h1>
+    <p class="lead"><strong>Report it now. You do not have to wait 24 hours.</strong> Call 112, or go to the nearest police station.</p>
+    <div class="hero-actions">
+      <a class="btn btn-danger btn-big" href="tel:112">Call 112 now</a>
+      <a id="self" class="btn btn-big btn-quiet" href="bangasos.html">I am the one in danger: BangaSOS</a>
+    </div>
+
+    <div class="split split-even">
+      <section class="panel">
+        <h2>Someone has been taken</h2>
+        <ol class="steps">
+          <li>Tell the police first, before anyone else.</li>
+          <li>If the kidnappers call or write, note the number, the time and their exact words. Tell the police at once.</li>
+          <li>Keep every call log, message, voice note and account number. Delete nothing.</li>
+          <li>Do not confront them, threaten them or try a rescue yourself.</li>
+          <li>Do not post about it online unless the police agree. It can put the person in more danger.</li>
+        </ol>
+      </section>
+      <section class="panel">
+        <h2>Someone is missing</h2>
+        <ol class="steps">
+          <li>Report it to the police now. Take a recent photo.</li>
+          <li>Say what they were wearing, and where and when they were last seen.</li>
+          <li>Ask friends, family, their school or work, and nearby hospitals.</li>
+          <li>Get the name and number of the officer handling it, and tell them anything new.</li>
+          <li>Keep their phone number ringing, and keep yours free.</li>
+        </ol>
+      </section>
+    </div>
+
+    <section id="police-section" hidden>
+      <h2>Police and rescue numbers</h2>
+      <ul id="police" class="list cards"></ul>
+    </section>
+
+    <section>
+      <h2>Ask for help on SOSemergency</h2>
+      <p id="ask-text">Checking who can help...</p>
+      <a id="ask" class="btn btn-danger" href="request.html?category=kidnapped-missing" hidden>Send a help request</a>
+    </section>
+
+    <section>
+      <h2>Make a missing person notice</h2>
+      <p>Write it once, then send it on WhatsApp. <strong>If the person was kidnapped, ask the police before you share anything.</strong></p>
+      <p class="hint">The notice stays on this device. SOSemergency does not receive or keep it.</p>
+      <form id="notice-form" class="panel" novalidate>
+        <div class="fields">
+          <div><label for="m-name">Name of the missing person</label><input id="m-name" maxlength="60" autocomplete="off"></div>
+          <div><label for="m-age">Age (optional)</label><input id="m-age" maxlength="20" autocomplete="off"></div>
+          <div><label for="m-where">Last seen where?</label><input id="m-where" maxlength="120" autocomplete="off" placeholder="Bus stop, street and area"></div>
+          <div><label for="m-when">Last seen when?</label><input id="m-when" maxlength="60" autocomplete="off" placeholder="Monday 5 pm"></div>
+          <div class="full"><label for="m-look">What they look like and were wearing (optional)</label><textarea id="m-look" maxlength="300"></textarea></div>
+          <div><label for="m-phone">Number to call with news</label><input id="m-phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+          <div><label for="m-police">Police station or case number (optional)</label><input id="m-police" maxlength="80" autocomplete="off"></div>
+        </div>
+        <button class="btn" type="submit">Make the notice</button>
+      </form>
+      <div id="notice-ready" hidden>
+        <label for="m-text">Your notice. You can change the words.</label>
+        <textarea id="m-text" rows="10"></textarea>
+        <p class="hint">Add a recent photo in WhatsApp. When the person is found, tell everyone you sent it to.</p>
+        <a id="m-send" class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/">Send on WhatsApp</a>
+        <button id="m-copy" class="btn btn-quiet" type="button">Copy the words</button>
+        <span id="m-copied" class="hint" role="status"></span>
+      </div>
+    </section>
+  </main>
+  <footer><p>Banga SOS Emergency System by Frankiecode Solutions LTD. <a href="https://www.frankiecode.org.ng">www.frankiecode.org.ng</a></p></footer>
+  <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
+  <script src="config.js"></script>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>

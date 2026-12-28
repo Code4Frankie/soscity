@@ -1,6 +1,6 @@
 import { buildContext } from './context.js';
 
-const PAGES = new Set(['home', 'signin', 'register', 'account', 'provider', 'admin', 'audit', 'service', 'request', 'track', 'inbox', 'listings', 'bangasos', 'reset', 'complaints']);
+const PAGES = new Set(['home', 'signin', 'register', 'account', 'provider', 'admin', 'audit', 'service', 'request', 'track', 'inbox', 'listings', 'bangasos', 'reset', 'complaints', 'missing']);
 
 const page = document.body.dataset.page;
 if (PAGES.has(page)) {

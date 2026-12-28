@@ -1,4 +1,5 @@
 import { AppError } from '../utils/errors.js';
+import { sensitiveCategories } from '../config/taxonomy.js';
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'We could not find what you asked for.');
 
@@ -63,9 +64,10 @@ export function createProviderProfileService({ profileRepo, userRepo, audit, not
       if (existing?.status === 'suspended') throw suspended();
 
       let status = existing?.status ?? 'draft';
-      // Changing who the business is sends a verified profile back for review.
+      const newlySensitive = input.categories.some((c) => sensitiveCategories.has(c) && !existing?.categories.includes(c));
+      // Changing who the business is, or offering help with a kidnapping, sends a verified profile back for review.
       if (status === 'verified'
-        && (existing.displayName !== input.displayName || (existing.cacNumber ?? null) !== (input.cacNumber ?? null))) {
+        && (existing.displayName !== input.displayName || (existing.cacNumber ?? null) !== (input.cacNumber ?? null) || newlySensitive)) {
         status = 'pending_review';
       }
 
