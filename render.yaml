@@ -23,3 +23,6 @@ services:
         generateValue: true
       - key: AUDIT_IP_SALT
         generateValue: true
+      # Texts and email are off until you add their settings in the Render dashboard, not here:
+      # SMS_PROVIDER, AT_USERNAME, AT_API_KEY, AT_SENDER_ID, EMAIL_PROVIDER, SMTP_URL, EMAIL_FROM,
+      # STAFF_ALERT_EMAIL. See "Turning on texts and email" in DEPLOY.md.

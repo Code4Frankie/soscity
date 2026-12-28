@@ -22,6 +22,10 @@ describe('logger', () => {
     });
   });
 
+  test('request ids stay readable even when they contain long digit runs', () => {
+    expect(sanitize({ requestId: '12345678-1234-5678-9012-345678901234' }).requestId).toBe('12345678-1234-5678-9012-345678901234');
+  });
+
   test('writes one JSON line and respects level', () => {
     const lines = [];
     const log = createLogger({ level: 'warn', sink: (l) => lines.push(l) });

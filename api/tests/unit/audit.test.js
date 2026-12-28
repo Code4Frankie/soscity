@@ -17,7 +17,7 @@ describe('recordAudit', () => {
   test('rejects free text and personal values in meta', async () => {
     await expect(recordAudit(fakeModel(), {
       actorRole: 'admin', action: 'provider.verified', meta: { note: 'called Ada on 0801' },
-    })).rejects.toThrow(/counts only/);
+    })).rejects.toThrow(/codes only/);
   });
 
   test('rejects names or phone numbers as references', async () => {
@@ -31,5 +31,14 @@ describe('recordAudit', () => {
 
   test('rejects badly formed actions', async () => {
     await expect(recordAudit(fakeModel(), { actorRole: 'admin', action: 'Whatever happened' })).rejects.toThrow(/action/);
+  });
+
+  test('short lower-case codes are allowed on named keys only, never free text', async () => {
+    const ok = fakeModel();
+    await recordAudit(ok, { actorRole: 'admin', action: 'admin.provider_rejected', meta: { reason: 'cannot_verify', from: 'pending_review', to: 'draft' } });
+    expect(ok.created).toHaveLength(1);
+    await expect(recordAudit(fakeModel(), { actorRole: 'admin', action: 'admin.provider_rejected', meta: { reason: 'Call Ada on 0801' } })).rejects.toThrow(/codes only/);
+    await expect(recordAudit(fakeModel(), { actorRole: 'admin', action: 'admin.provider_rejected', meta: { name: 'ada' } })).rejects.toThrow(/codes only/);
+    await expect(recordAudit(fakeModel(), { actorRole: 'admin', action: 'admin.provider_rejected', meta: { reason: 'x'.repeat(40) } })).rejects.toThrow(/codes only/);
   });
 });

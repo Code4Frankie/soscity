@@ -1,0 +1,39 @@
+# SOSemergency - Phase Plan v1.11
+
+Launch: Lagos and Abuja | Go-live: 28 Jan 2027
+SOSemergency is a directory and request channel. It does not replace 112.
+
+## Status on 27 Dec 2026
+| Phase | State |
+|---|---|
+| 0 Foundation | Done, pushed, CI green |
+| 1 Accounts and roles | Done (v1.5) |
+| 2 Provider profiles | Done (v1.6) |
+| 3 Admin verification, audit viewer, web screens | Done (v1.7) |
+| 4 Public search with web screens, government listings | Done (v1.8) |
+| 5 Emergency requests, tracking, provider inbox | Done (v1.8) |
+| BangaSOS button and trusted circles | Done (v1.9) |
+| 6 Texts, email, alerts, complaints, password reset | Done (v1.10), waiting for account keys |
+| Desktop layouts for every page | Done (v1.11) - owner to apply, push and confirm green |
+
+The API is about three weeks ahead of the first plan, and the web screens for everything built so far now exist.
+
+## Remaining work (proposed)
+| Window | Work |
+|---|---|
+| 3-9 Jan | Owner: Africa's Talking account, sender name and email account. Then connect the keys and test with real phones |
+| 10-16 Jan | Real-browser and phone testing, accessibility pass, polish, Pidgin wording review, content review of categories and areas |
+| 17-25 Jan | Hardening: performance numbers, backup and restore drill, launch checklist, legal review applied |
+| 26-28 Jan | Buffer, soft launch with seeded providers, go live 28 Jan |
+
+## Risks to the date
+1. **SMS sender name approval can take up to 4 weeks**, which is all the time left. Nobody can sign up or use BangaSOS in production until texts work. Apply now.
+2. **Provider seeding.** A real list of providers in both cities, with CAC numbers or contacts for a verification call, is needed by about 10 Jan or the directory is empty at launch.
+3. **Admin capacity.** The owner and one staff member verify providers in two cities by phone.
+4. **Pages not yet tried on a real phone.** The main journey was run in desktop Chrome at phone size. Owner to try each release on a phone.
+5. **Providers are alerted only once texts or email are switched on.** Until then they see a request only while SOSemergency is open, and the pages tell customers to call.
+6. **Legal review.** Privacy brief and terms need a qualified person before launch.
+7. **Budget.** Free tiers cover most hosting; an always-on API plan and SMS credits are the real costs.
+
+## Approval gates (unchanged)
+Any paid service or account, anything touching production data, legal or medical wording (draft only).

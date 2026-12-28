@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reset your password - SOSemergency</title>
+  <meta name="description" content="Set a new password for your provider account.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="reset">
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="sos">
+    <div class="sos-stripe" aria-hidden="true"></div>
+    <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html">SOSemergency</a>
+    <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
+  </header>
+  <main id="main" class="" tabindex="-1">
+    <div id="notice" class="notice" tabindex="-1" hidden></div>
+    <h1>Reset your password</h1>
+    <p>For service providers. We text a code to your sign-in number. Admins: ask the owner for a new password.</p>
+    <form id="phone-form" novalidate>
+      <label for="p-phone">Sign-in mobile number</label>
+      <input id="p-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567">
+      <button id="p-send" class="btn" type="submit">Send code</button>
+    </form>
+
+    <form id="reset-form" hidden novalidate>
+      <label for="p-code">6-digit code</label>
+      <input id="p-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <label for="p-pw">New password</label>
+      <input id="p-pw" name="password" type="password" autocomplete="new-password">
+      <p class="hint">At least 10 characters. You will be signed out everywhere else.</p>
+      <label for="p-pw2">Repeat new password</label>
+      <input id="p-pw2" name="password2" type="password" autocomplete="new-password">
+      <button id="p-go" class="btn" type="submit">Save new password</button>
+      <button id="p-back" class="btn btn-quiet" type="button">Use a different number</button>
+    </form>
+
+    <p><a href="signin.html">Back to sign in</a></p>
+  </main>
+  <footer><p>SOSemergency, by <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a>. Lagos and Abuja.</p></footer>
+  <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
+  <script src="config.js"></script>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>

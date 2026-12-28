@@ -1,0 +1,6 @@
+{
+  "name": "soscity-web",
+  "private": true,
+  "type": "module",
+  "description": "Static files only. No build step. Never put api/ or docs/ folders in here."
+}

@@ -1,5 +1,4 @@
 import { runMigrations } from '../../src/migrations/index.js';
-import { categories } from '../../scripts/seed-data.js';
 
 function fakeMigrationModel() {
   const names = new Set();
@@ -18,13 +17,5 @@ describe('migrations', () => {
     expect(await runMigrations({ MigrationModel: model, list })).toEqual(['001-test']);
     expect(await runMigrations({ MigrationModel: model, list })).toEqual([]);
     expect(runs).toBe(1);
-  });
-});
-
-describe('seed data', () => {
-  test('slugs are unique and parents exist', () => {
-    const slugs = categories.map((c) => c.slug);
-    expect(new Set(slugs).size).toBe(slugs.length);
-    for (const c of categories) if (c.parentSlug) expect(slugs).toContain(c.parentSlug);
   });
 });

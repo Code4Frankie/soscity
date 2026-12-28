@@ -1,9 +1,9 @@
-# SOSCity - Emergency Services Channel
+# SOSemergency - Emergency Services Channel
 
 By [Frankiecode solutions](https://www.frankiecode.org.ng). A directory and request channel where people and companies
 find emergency service providers (towing, mechanics, medical, security, government services and more) in Lagos and Abuja.
 
-> SOSCity does not replace national emergency numbers. In danger, call **112** first.
+> SOSemergency does not replace national emergency numbers. In danger, call **112** first.
 
 ## Layout
 - `api/` Node.js (ES modules) + Express + Mongoose. Routes are thin, services hold rules, models hold shape, validators hold input checks.

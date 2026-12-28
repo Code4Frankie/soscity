@@ -13,10 +13,15 @@ function clean(value) {
   return value;
 }
 
+// Request ids are validated to letters, digits and dashes (see requestId middleware) and must stay traceable,
+// even when a UUID happens to contain a long run of digits.
+const TRUSTED_KEYS = new Set(['requestId']);
+
 export function sanitize(fields = {}) {
   const out = {};
   for (const [key, value] of Object.entries(fields)) {
-    out[key] = SENSITIVE_KEY.test(key) ? '[redacted]' : clean(value);
+    if (TRUSTED_KEYS.has(key)) out[key] = value;
+    else out[key] = SENSITIVE_KEY.test(key) ? '[redacted]' : clean(value);
   }
   return out;
 }

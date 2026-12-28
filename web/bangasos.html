@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BangaSOS - SOSemergency</title>
+  <meta name="description" content="Alert the people you trust with one button.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="bangasos">
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="sos">
+    <div class="sos-stripe" aria-hidden="true"></div>
+    <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html">SOSemergency</a>
+    <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
+  </header>
+  <main id="main" class="" tabindex="-1">
+    <div id="notice" class="notice" tabindex="-1" hidden></div>
+    <h1>BangaSOS</h1>
+    <section id="alerts-section" hidden><h2>Someone needs help</h2><ul id="alerts" class="list cards"></ul></section>
+
+    <div class="split">
+    <div class="side">
+    <section id="sos-box" hidden>
+      <button id="sos" class="sos-button" type="button" aria-describedby="sos-hint">BangaSOS</button>
+      <p id="sos-hint" class="hint" role="status"></p>
+      <p id="sos-how" class="hint"></p>
+    </section>
+
+    <section id="mine" class="mine" hidden>
+      <h2>Your alert is live</h2>
+      <p id="texts" role="status"></p>
+      <ul id="reach" class="list"></ul>
+      <p id="sharing" class="hint" role="status">Finding your location...</p>
+      <div id="answers" aria-live="polite"></div>
+      <button id="safe" class="btn btn-big" type="button">I am safe</button>
+    </section>
+
+    <section id="keep-box" class="notice notice-info" hidden>
+      <p>You will be signed out when you close this tab. Is this your own device?</p>
+      <button id="keep" class="btn btn-small" type="button">Keep me signed in</button>
+    </section>
+
+    <p id="alone" hidden>A circle is a small group of people you trust. When you press the BangaSOS button, everyone in it is alerted and can see where you are. Start one, then invite someone.</p>
+
+    <section id="check-in-box" hidden>
+      <button id="check-in" class="btn btn-quiet" type="button">Tell my circles I am OK</button>
+      <p class="hint">Shares the time only, not where you are.</p>
+    </section>
+
+    </div>
+    <div>
+    <form id="join-form" hidden novalidate>
+      <h2>You have been invited to a circle</h2>
+      <p>People in it will see your name and mobile number, and your location only while you have a live alert. We may text you when one of them needs help.</p>
+      <label for="join-name">Your name, as they know you</label><input id="join-name" autocomplete="name" maxlength="40">
+      <button class="btn" type="submit">Join circle</button>
+      <button id="join-skip" class="btn btn-quiet" type="button">Not now</button>
+    </form>
+
+    <div id="circles"></div>
+
+    <form id="start-form" hidden novalidate>
+      <h2>Start a circle</h2>
+      <label for="circle-name">Circle name</label><input id="circle-name" maxlength="40" placeholder="Family">
+      <label for="start-name">Your name, as they know you</label><input id="start-name" autocomplete="name" maxlength="40">
+      <button class="btn" type="submit">Start circle</button>
+    </form>
+    </div>
+    </div>
+  </main>
+  <footer><p>SOSemergency, by <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a>. Lagos and Abuja.</p></footer>
+  <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
+  <script src="config.js"></script>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>

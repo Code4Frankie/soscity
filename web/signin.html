@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in - SOSemergency</title>
+  <meta name="description" content="Sign in to SOSemergency.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="signin">
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="sos">
+    <div class="sos-stripe" aria-hidden="true"></div>
+    <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html">SOSemergency</a>
+    <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
+  </header>
+  <main id="main" class="" tabindex="-1">
+    <div id="notice" class="notice" tabindex="-1" hidden></div>
+    <h1>Sign in</h1>
+    <div class="seg" role="group" aria-label="Who is signing in">
+      <button type="button" id="mode-customer" aria-pressed="true">I need help</button>
+      <button type="button" id="mode-staff" aria-pressed="false">Provider or admin</button>
+    </div>
+
+    <form id="customer-form" novalidate>
+      <div id="step-phone">
+        <label for="c-phone">Mobile number</label>
+        <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567">
+        <p class="hint">We send a 6-digit code by SMS. No password needed.</p>
+        <label class="check" for="c-keep"><input id="c-keep" type="checkbox"> Keep me signed in on this device</label>
+        <p class="hint">Leave this empty on a shared device.</p>
+        <button id="c-send" class="btn" type="submit">Send code</button>
+      </div>
+      <div id="step-code" hidden>
+        <label for="c-code">6-digit code</label>
+        <input id="c-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+        <button id="c-verify" class="btn" type="submit">Sign in</button>
+        <button id="c-back" class="btn btn-quiet" type="button">Use a different number</button>
+      </div>
+    </form>
+
+    <form id="staff-form" hidden novalidate>
+      <label for="s-id">Phone or email</label>
+      <input id="s-id" name="identifier" autocomplete="username">
+      <label for="s-pw">Password</label>
+      <input id="s-pw" name="password" type="password" autocomplete="current-password">
+      <label class="check" for="s-keep"><input id="s-keep" type="checkbox"> Keep me signed in on this device</label>
+      <p class="hint">Leave this empty on a shared device. Admins are always signed out when the tab closes.</p>
+      <button id="s-go" class="btn" type="submit">Sign in</button>
+      <p><a href="reset.html">Forgot your password?</a></p>
+    </form>
+
+    <p>New service provider? <a href="register.html">Register your service</a>.</p>
+  </main>
+  <footer><p>SOSemergency, by <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a>. Lagos and Abuja.</p></footer>
+  <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
+  <script src="config.js"></script>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# Deploying SOSCity
+# Deploying SOSemergency
 
 Do not touch production, real users or billing until the owner has approved each step below.
 
@@ -9,6 +9,28 @@ Do not touch production, real users or billing until the owner has approved each
    `render.yaml` uses the free plan as a placeholder. Free instances sleep when idle; upgrade to an always-on plan after the owner approves the cost.
 4. **Vercel (web):** import the repo, set **Root Directory = web**, no build command. Edit `web/config.js` so `apiBase` is your Render URL, and tighten `connect-src` in `web/vercel.json` to that exact URL.
 5. Run migrations once (Render shell or locally with the production URI in your shell only): `cd api && npm run migrate`.
+
+6. Create the first admin: see docs/OPERATIONS.md ("Creating the first admin").
+7. Turn on texts (next section). Until then customers and new providers cannot sign up in production.
+
+## Turning on texts and email
+Nothing needs coding. Add the settings in Render > the service > **Environment**, then save. Never put them in the repo.
+
+**Texts (Africa's Talking)**
+1. Open an account, create a team and an app. The app's user name is `AT_USERNAME`.
+2. In the app, create an API key: `AT_API_KEY`. Add credit.
+3. Apply for a sender name (up to 11 characters) for **transactional** messages. Network approval can take weeks, so apply first.
+4. In Render set `SMS_PROVIDER=africastalking`, `AT_USERNAME`, `AT_API_KEY`, and once it is approved `AT_SENDER_ID`.
+5. Optional: `SMS_DAILY_LIMIT` (1000 if not set). Codes stop at this many a day and request alerts at half. BangaSOS texts are not stopped by it: each person can set off texts 5 times a day.
+
+**Email (any company)**
+1. Open an account, verify your domain with them, and copy their SMTP host, port, user name and password.
+2. Set `EMAIL_PROVIDER=smtp`, `SMTP_URL=smtp://USER:PASSWORD@HOST:PORT`, and `EMAIL_FROM`, for example `SOSemergency <hello@yourdomain>`. In the user name and password write `@` as `%40`, `:` as `%3A` and `/` as `%2F`.
+3. Render's **free** plan blocks ports 25, 465 and 587. Use port 2525 if the company offers it, or a paid Render plan.
+4. Optional: `STAFF_ALERT_EMAIL` gets a short note when a profile is waiting for review or a complaint comes in.
+
+**Check it:** with the same settings in a terminal, in `api/`: `npm run check-messages -- --phone 08012345678 --email you@example.com`. It sends one real message and says what went wrong if it fails. `/health` then shows `"phoneCodes":true` and `"email":true`.
+If a setting is missing, the new version refuses to start and names it; Render keeps the old version running.
 
 ## Confirm it worked
 ```bash

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit log - SOSemergency</title>
+  <meta name="description" content="Admin audit log.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="audit">
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="sos">
+    <div class="sos-stripe" aria-hidden="true"></div>
+    <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html">SOSemergency</a>
+    <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
+  </header>
+  <main id="main" class="wide" tabindex="-1">
+    <div id="notice" class="notice" tabindex="-1" hidden></div>
+    <h1>Audit log</h1>
+    <p>Who did what, and when. Entries hold references and codes only, never names, numbers or messages.</p>
+    <form id="filters" novalidate>
+      <div class="grid">
+        <div><label for="f-action">Action</label><select id="f-action"><option value="">All actions</option></select></div>
+        <div><label for="f-role">Who</label>
+          <select id="f-role"><option value="">Anyone</option><option value="anonymous">Not signed in</option><option value="customer">Customer</option>
+            <option value="provider">Provider</option><option value="admin">Admin</option><option value="system">System</option></select></div>
+        <div><label for="f-from">From</label><input id="f-from" type="datetime-local"></div>
+        <div><label for="f-to">To</label><input id="f-to" type="datetime-local"></div>
+      </div>
+      <button id="f-go" class="btn" type="submit">Show entries</button>
+    </form>
+    <div class="table-wrap"><table id="entries" hidden>
+      <caption>Newest first</caption>
+      <thead><tr><th scope="col">Time</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">About</th><th scope="col">Details</th><th scope="col">Request</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p id="empty" class="hint" hidden>No entries match.</p>
+    <button id="more" class="btn btn-quiet" type="button" hidden>Show more</button>
+  </main>
+  <footer><p>SOSemergency, by <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a>. Lagos and Abuja.</p></footer>
+  <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
+  <script src="config.js"></script>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>

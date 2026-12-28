@@ -1,6 +1,6 @@
 import { AppError } from '../utils/errors.js';
 
-// Data SOSCity never collects (see constraints.md). Keys are compared with
+// Data SOSemergency never collects (see constraints.md). Keys are compared with
 // case, underscores, dashes and spaces removed.
 const FORBIDDEN = new Set([
   'nin', 'bvn', 'nationalid', 'nationalidnumber', 'passport', 'passportnumber',

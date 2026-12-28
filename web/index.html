@@ -3,33 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SOSCity - Emergency Services Channel</title>
-  <meta name="description" content="Find trusted emergency service providers in your city: towing, mechanics, medical, security and more.">
+  <title>Find emergency help - SOSemergency</title>
+  <meta name="description" content="Find checked emergency service providers in Lagos and Abuja.">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-page="home">
   <a class="skip" href="#main">Skip to main content</a>
-  <header class="top">
-    <h1>SOSCity</h1>
-    <p class="tag">Emergency Services Channel</p>
+  <div class="sos">
+    <div class="sos-stripe" aria-hidden="true"></div>
+    <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html">SOSemergency</a>
+    <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
   </header>
+  <main id="main" class="wide" tabindex="-1">
+    <div id="notice" class="notice" tabindex="-1" hidden></div>
+    <div class="intro">
+    <h1>Find emergency help in Lagos and Abuja</h1>
+    <p>Towing, mechanics, medical help, security and more. Our team checks every provider before you see them.</p>
+    <p class="actions"><a class="btn btn-danger btn-big" href="request.html">Send a help request</a><span class="hint">No account needed. Every matching provider can answer.</span></p>
 
-  <aside class="alert" role="note" aria-label="Emergency notice">
-    <strong>In danger right now?</strong> Call <a href="tel:112">112</a> first.
-    SOSCity helps you find providers; it does not replace emergency numbers.
-  </aside>
+    <p class="actions"><a class="btn btn-quiet" href="bangasos.html">BangaSOS: alert people you trust</a></p>
+    </div>
 
-  <main id="main">
-    <h2>Coming soon to Lagos and Abuja</h2>
-    <p>Find verified towing, mechanics, medical, security and other emergency service providers near you.</p>
-    <p id="status" class="status" aria-live="polite">Checking service status&hellip;</p>
+    <div class="split">
+    <div class="side">
+    <h2>Or find someone to call</h2>
+    <form id="search-form" novalidate>
+      <div class="grid">
+        <div><label for="q-category">What do you need?</label><select id="q-category"></select></div>
+        <div><label for="q-city">City</label><select id="q-city"></select></div>
+        <div><label for="q-area">Area</label><select id="q-area"></select></div>
+      </div>
+      <label class="check" for="q-open"><input id="q-open" type="checkbox"> Open now</label>
+      <label class="check" for="q-24"><input id="q-24" type="checkbox"> Open 24 hours, every day</label>
+      <button id="q-go" class="btn" type="submit">Search</button>
+    </form>
+    </div>
+    <div>
+    <p id="count" class="hint" role="status"></p>
+    <ul id="results" class="list cards"></ul>
+    <button id="more" class="btn btn-quiet" type="button" hidden>Show more</button>
+    </div>
+    </div>
+    <p class="hint">Do you offer an emergency service? <a href="register.html">List it on SOSemergency</a>.</p>
   </main>
-
-  <footer>
-    <p>By <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a></p>
-  </footer>
-
+  <footer><p>SOSemergency, by <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a>. Lagos and Abuja.</p></footer>
+  <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="js/boot.js"></script>
 </body>
 </html>

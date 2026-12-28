@@ -6,6 +6,6 @@ export default [
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.node, ...globals.jest } },
-    rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_|^(req|res|next)$' }] },
+    rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_|^(req|res|next)$', ignoreRestSiblings: true }] },
   },
 ];

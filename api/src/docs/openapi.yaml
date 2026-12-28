@@ -1,28 +1,873 @@
 openapi: 3.0.3
 info:
-  title: SOSCity API
-  version: 0.1.0
-  description: Emergency Services Channel by Frankiecode solutions. Phase 0 exposes health checks only.
+  title: SOSemergency API
+  version: 0.8.0
+  description: |
+    Emergency Services Channel by Frankiecode solutions.
+    Every error has the shape { errorCode, message }. Sign-in failures are deliberately vague so they never reveal whether an account exists.
+    Access levels: public, authenticated (any signed-in role), or a list of roles. A signed-in caller outside a route's roles gets the same 404 as a missing route.
+servers:
+  - url: http://localhost:4000
 paths:
   /health:
     get:
       summary: Liveness check
-      description: Public. Returns service status, version and whether demo mode is on.
+      description: Public. Reports status, version, whether demo mode is on, and whether phone codes are available.
       responses:
-        '200':
-          description: Service is running
-        '429':
-          $ref: '#/components/responses/Error'
+        '200': { description: Service is running }
+        '429': { $ref: '#/components/responses/Error' }
   /ready:
     get:
       summary: Readiness check (database connected)
       description: Public.
       responses:
-        '200':
-          description: Ready
-        '503':
-          $ref: '#/components/responses/Error'
+        '200': { description: Ready }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/otp/request:
+    post:
+      summary: Ask for a one-time code by SMS
+      description: |
+        Public, strictly rate limited. Always answers 202 with the same body, whether or not the number has an account,
+        whether or not a code was actually sent (resend cooldown 60 s, at most 5 per hour). 503 SMS_UNAVAILABLE when phone codes are off.
+        In demo mode only, the body also holds demoCode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, purpose]
+              additionalProperties: false
+              properties:
+                phone: { type: string, example: '08031234567', description: Nigerian mobile number }
+                purpose: { type: string, enum: [login, register, reset], description: "login = customers, register and reset = providers" }
+      responses:
+        '202': { description: Accepted }
+        '400': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/otp/verify:
+    post:
+      summary: Customer sign-in with a phone code
+      description: Public. The first valid code creates the customer account. Any failure is INVALID_CODE (401).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              additionalProperties: false
+              properties:
+                phone: { type: string }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/register/provider:
+    post:
+      summary: Register a service provider account
+      description: Public. Needs a code requested with purpose=register. Every failure is REGISTRATION_FAILED (400). Passwords are 10 to 72 characters.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code, password, accountType]
+              additionalProperties: false
+              properties:
+                phone: { type: string }
+                code: { type: string }
+                password: { type: string, minLength: 10, maxLength: 72 }
+                accountType: { type: string, enum: [corporate, artisan] }
+                email: { type: string, format: email }
+      responses:
+        '201': { $ref: '#/components/responses/Session' }
+        '400': { $ref: '#/components/responses/Error' }
+  /auth/login:
+    post:
+      summary: Password sign-in for providers and admins
+      description: |
+        Public. identifier is a phone number or an email. Five wrong passwords lock the account for 15 minutes.
+        Wrong password, unknown account, customer account, suspended account and locked account all give the same 401 INVALID_CREDENTIALS.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, password]
+              additionalProperties: false
+              properties:
+                identifier: { type: string }
+                password: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/refresh:
+    post:
+      summary: Swap a refresh token for a new session
+      description: Public. Refresh tokens rotate. An old one works again only while its replacement has never been used (a lost reply), and never for admins. Any other re-use ends every session of that user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              additionalProperties: false
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/logout:
+    post:
+      summary: Sign out (revokes the refresh token)
+      description: Access - authenticated (any role).
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              additionalProperties: false
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '204': { description: Signed out }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/logout-all:
+    post:
+      summary: Sign out on every device
+      description: Access - authenticated (any role). Ends every refresh token at once. Access tokens already issued run out within 15 minutes.
+      security: [{ bearer: [] }]
+      responses:
+        '204': { description: Signed out everywhere }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/password/reset:
+    post:
+      summary: Set a new password with a phone code
+      description: Public. Providers only. Needs a code requested with purpose=reset. Ends every other session. Every failure is INVALID_CODE (401).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code, newPassword]
+              additionalProperties: false
+              properties:
+                phone: { type: string }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+                newPassword: { type: string, minLength: 10, maxLength: 72 }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /auth/password/change:
+    post:
+      summary: Change password
+      description: Access - provider, admin. Ends all other sessions and returns a new one. Required first for admins with a temporary password.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              additionalProperties: false
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 10, maxLength: 72 }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /me:
+    get:
+      summary: The signed-in user's own details
+      description: Access - authenticated (any role).
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: The caller's own record, never the password hash }
+        '401': { $ref: '#/components/responses/Error' }
+  /categories:
+    get:
+      summary: Service categories (groups and their selectable items)
+      description: Public and cacheable. Providers choose from items (those with a parentSlug), not from groups.
+      responses:
+        '200': { description: The category list }
+  /areas:
+    get:
+      summary: Launch cities and their areas
+      description: Public and cacheable. Lagos and Abuja.
+      responses:
+        '200': { description: The cities and areas }
+  /providers/me/profile:
+    get:
+      summary: The signed-in provider's own profile
+      description: Access - provider only. 404 if none saved yet. Any other role gets the same 404 as a missing route.
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: The profile, with its review status }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      summary: Save the profile (replaces the whole profile)
+      description: |
+        Access - provider only. Only displayName is required to save a draft; omitted fields are cleared.
+        status, owner and account type cannot be set here. A verified profile goes back to review if displayName or cacNumber changes.
+        Suspended profiles answer 403 PROFILE_SUSPENDED.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName]
+              additionalProperties: false
+              properties:
+                displayName: { type: string, minLength: 2, maxLength: 80 }
+                description: { type: string, maxLength: 600, description: Plain text only }
+                categories: { type: array, maxItems: 5, items: { type: string }, description: Slugs from /categories (items, not groups) }
+                coverage:
+                  type: array
+                  maxItems: 2
+                  items:
+                    type: object
+                    required: [city]
+                    properties:
+                      city: { type: string, enum: [lagos, abuja] }
+                      citywide: { type: boolean }
+                      areas: { type: array, items: { type: string }, description: Slugs from /areas for that city }
+                contactPhones: { type: array, maxItems: 3, items: { type: string }, description: Public contact numbers (Nigerian mobile) }
+                contactEmail: { type: string, format: email }
+                addressLine: { type: string, maxLength: 120 }
+                cacNumber: { type: string, example: RC123456 }
+                availability:
+                  type: object
+                  required: [is24Hours]
+                  properties:
+                    is24Hours: { type: boolean }
+                    emergencyCallouts: { type: boolean }
+                    hours:
+                      type: array
+                      maxItems: 14
+                      items:
+                        type: object
+                        required: [day, open, close]
+                        properties:
+                          day: { type: integer, minimum: 1, maximum: 7, description: 1 = Monday }
+                          open: { type: string, example: '08:00' }
+                          close: { type: string, example: '18:00' }
+      responses:
+        '200': { description: The saved profile }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /providers/me/profile/submit:
+    post:
+      summary: Send the profile for review
+      description: |
+        Access - provider only. Needs categories, coverage, contactPhones and availability; companies also need cacNumber.
+        Otherwise 400 PROFILE_INCOMPLETE names what is missing. Safe to repeat.
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: The profile, now pending_review }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /admin/providers:
+    get:
+      summary: Review queue (provider profiles)
+      description: Access - admin only. Filter by status (default pending_review; draft, verified, suspended, all). Cursor paging. Never shows phones.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [pending_review, verified, draft, suspended, all] } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { in: query, name: cursor, schema: { type: string } }
+      responses:
+        '200': { description: 'items and nextCursor' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /admin/providers/{id}:
+    get:
+      summary: One provider profile for review
+      description: Access - admin only. Includes the provider's private login phone so staff can call to verify. Every view is written to the audit log. Malformed and unknown ids are the same 404.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: The profile with loginPhone and loginEmail }
+        '404': { $ref: '#/components/responses/Error' }
+  /admin/providers/{id}/approve:
+    post:
+      summary: Approve a profile (pending_review to verified)
+      description: Access - admin only. Records who verified and how. 409 INVALID_STATE if the profile is not pending review.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method]
+              additionalProperties: false
+              properties:
+                method: { type: string, enum: [cac_checked, phone_call, site_visit, referral, other] }
+      responses:
+        '200': { description: The profile, now verified }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /admin/providers/{id}/reject:
+    post:
+      summary: Send a profile back to the provider (pending_review to draft)
+      description: Access - admin only. The reason is a code; the provider sees a plain-language message.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: { type: string, enum: [incomplete, cannot_verify, not_an_emergency_service, duplicate, other] }
+      responses:
+        '200': { description: The profile, now draft }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /admin/providers/{id}/suspend:
+    post:
+      summary: Suspend a profile
+      description: Access - admin only. From draft, pending_review or verified. The provider can no longer edit or submit it.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: { type: string, enum: [complaint, fraud_suspected, requested_by_provider, policy_breach, other] }
+      responses:
+        '200': { description: The profile, now suspended }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /admin/providers/{id}/reinstate:
+    post:
+      summary: Reinstate a suspended profile (goes back to pending_review)
+      description: Access - admin only.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: The profile, now pending_review }
+        '409': { $ref: '#/components/responses/Error' }
+  /admin/audit:
+    get:
+      summary: Audit log viewer
+      description: Access - admin only. Newest first with cursor paging. Entries hold opaque ids, counts and codes only; the hashed IP is not shown.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: query, name: action, schema: { type: string, example: admin.provider_approved } }
+        - { in: query, name: actorRole, schema: { type: string, enum: [anonymous, customer, provider, admin, system] } }
+        - { in: query, name: from, schema: { type: string, format: date-time } }
+        - { in: query, name: to, schema: { type: string, format: date-time } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { in: query, name: cursor, schema: { type: string } }
+      responses:
+        '200': { description: 'entries and nextCursor' }
+        '400': { $ref: '#/components/responses/Error' }
+  /providers:
+    get:
+      summary: Search verified providers and government listings
+      description: Public. Every filter is optional. area needs city. openNow uses Nigerian time. Cursor paging.
+      parameters:
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: city, schema: { type: string } }
+        - { in: query, name: area, schema: { type: string } }
+        - { in: query, name: openNow, schema: { type: boolean } }
+        - { in: query, name: is24Hours, schema: { type: boolean } }
+        - { in: query, name: limit, schema: { type: integer } }
+        - { in: query, name: cursor, schema: { type: string } }
+      responses:
+        '200': { description: items and nextCursor }
+        '400': { $ref: '#/components/responses/Error' }
+  /providers/{id}:
+    get:
+      summary: One verified provider or listing
+      description: Public. Anything not verified is the same 404 as an unknown id.
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: The public details }
+        '404': { $ref: '#/components/responses/Error' }
+  /providers/{id}/report:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      summary: Report a problem with a provider or listing
+      description: Public and rate limited. Staff see it; the provider does not.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: { type: string, enum: [unsafe, did_not_come, overcharged, wrong_number, not_genuine, other] }
+                details: { type: string, maxLength: 500 }
+                phone: { type: string, description: Only if staff may call back }
+      responses:
+        '202': { description: Received }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /admin/complaints:
+    get:
+      summary: Complaints
+      description: Access - admin only. Newest first, cursor paging. Every view is audited.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, resolved], default: open } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200': { description: items and nextCursor }
+        '401': { $ref: '#/components/responses/Error' }
+  /admin/complaints/{id}/resolve:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      summary: Close a complaint
+      description: Access - admin only. Records what was done; it does not change the provider.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              additionalProperties: false
+              properties:
+                outcome: { type: string, enum: [no_action, corrected, warned, suspended, other] }
+      responses:
+        '200': { description: The complaint }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /requests:
+    post:
+      summary: Ask for help
+      description: Public, strictly rate limited. Works as a guest or signed in as a customer. Goes to every verified provider who covers the service and area, or to one if providerId is given. 409 NO_PROVIDER when nobody covers it (nothing is stored). 429 TOO_MANY_OPEN after 3 open requests for one number. The token in the answer is shown once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category, city, area, phone]
+              additionalProperties: false
+              properties:
+                category: { type: string }
+                city: { type: string, enum: [lagos, abuja] }
+                area: { type: string }
+                phone: { type: string, description: Nigerian mobile number }
+                name: { type: string, maxLength: 60 }
+                landmark: { type: string, maxLength: 120 }
+                details: { type: string, maxLength: 300, description: Plain text only }
+                position: { type: object, required: [lat, lng], properties: { lat: { type: number }, lng: { type: number } } }
+                providerId: { type: string }
+      responses:
+        '201': { description: 'token, matched, openNow and request' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /requests/track:
+    post:
+      summary: Follow a request
+      description: Public, with the tracking code. The code is sent in the body so it never appears in logs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              additionalProperties: false
+              properties:
+                token: { type: string, description: The tracking code returned when the request was made }
+      responses:
+        '200': { description: The request as the customer sees it }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /requests/cancel:
+    post:
+      summary: Cancel a request
+      description: Public, with the tracking code. From open or accepted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              additionalProperties: false
+              properties:
+                token: { type: string, description: The tracking code returned when the request was made }
+      responses:
+        '200': { description: The request as the customer sees it }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /requests/widen:
+    post:
+      summary: Offer a request to every matching provider
+      description: Public, with the tracking code. For a request first sent to one provider who has not answered.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              additionalProperties: false
+              properties:
+                token: { type: string, description: The tracking code returned when the request was made }
+      responses:
+        '200': { description: The request as the customer sees it }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/requests:
+    get:
+      summary: The signed-in customer's own requests
+      description: Access - customer only.
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: items, newest first }
+        '401': { $ref: '#/components/responses/Error' }
+  /providers/me/requests:
+    get:
+      summary: The provider's request inbox
+      description: Access - provider only. Open requests show the job but not the customer's name, number or exact place. receiving is false until the profile is verified.
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'receiving, open, accepted and closed' }
+        '401': { $ref: '#/components/responses/Error' }
+  /providers/me/requests/{id}/accept:
+    post:
+      summary: Accept a request
+      description: Access - provider only. One atomic step, so only one provider wins. Returns the customer's contact details.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Done }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /providers/me/requests/{id}/complete:
+    post:
+      summary: Mark a request finished
+      description: Access - provider only, and only the one who accepted it.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Done }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /providers/me/requests/{id}/release:
+    post:
+      summary: Give a request back
+      description: Access - provider only, and only the one who accepted it. It is offered to the other matching providers.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Done }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /admin/listings:
+    get:
+      summary: Government and public service listings
+      description: Access - admin only. Cursor paging.
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: items and nextCursor }
+        '401': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Add a listing
+      description: Access - admin only. It is public as soon as it is saved.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName, categories, coverage, contactPhones]
+              additionalProperties: false
+              properties:
+                displayName: { type: string }
+                description: { type: string, maxLength: 600 }
+                categories: { type: array, minItems: 1, maxItems: 5, items: { type: string } }
+                coverage: { type: array, minItems: 1, items: { type: object }, description: Same shape as in the provider profile }
+                contactPhones: { type: array, minItems: 1, maxItems: 3, items: { type: string }, description: 'Mobile, landline or short code such as 112' }
+                contactEmail: { type: string, format: email }
+                addressLine: { type: string, maxLength: 120 }
+                availability: { type: object, description: Same shape as in the provider profile }
+      responses:
+        '201': { description: The listing }
+        '400': { $ref: '#/components/responses/Error' }
+  /admin/listings/{id}:
+    put:
+      summary: Replace a listing
+      description: Access - admin only.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName, categories, coverage, contactPhones]
+              additionalProperties: false
+              properties:
+                displayName: { type: string }
+                description: { type: string, maxLength: 600 }
+                categories: { type: array, minItems: 1, maxItems: 5, items: { type: string } }
+                coverage: { type: array, minItems: 1, items: { type: object }, description: Same shape as in the provider profile }
+                contactPhones: { type: array, minItems: 1, maxItems: 3, items: { type: string }, description: 'Mobile, landline or short code such as 112' }
+                contactEmail: { type: string, format: email }
+                addressLine: { type: string, maxLength: 120 }
+                availability: { type: object, description: Same shape as in the provider profile }
+      responses:
+        '200': { description: The listing }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /admin/listings/{id}/hide:
+    post:
+      summary: Hide a listing from the public
+      description: Access - admin only.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: The listing }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /admin/listings/{id}/show:
+    post:
+      summary: Show a hidden listing to the public
+      description: Access - admin only.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: The listing }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/circles:
+    get:
+      summary: BangaSOS overview
+      description: Access - customer only. Circles, members, and live alerts from people in them.
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '401': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Start a circle
+      description: Access - customer only. Answers 201.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, yourName]
+              additionalProperties: false
+              properties:
+                name: { type: string, maxLength: 40 }
+                yourName: { type: string, maxLength: 40 }
+      responses:
+        '201': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/circles/join:
+    post:
+      summary: Join with an invite code
+      description: Access - customer only. Codes last 48 hours and stop working when a new one is made.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, yourName]
+              additionalProperties: false
+              properties:
+                code: { type: string }
+                yourName: { type: string, maxLength: 40 }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/circles/{id}/invite:
+    post:
+      summary: Make an invite code
+      description: Access - customer only. Owner of the circle only. The code is shown once.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 'code and expiresAt' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/circles/{id}/remove:
+    post:
+      summary: Remove a member
+      description: Access - customer only. Owner of the circle only.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [memberId]
+              additionalProperties: false
+              properties:
+                memberId: { type: string }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/circles/{id}/leave:
+    post:
+      summary: Leave a circle
+      description: Access - customer only. The next member takes over from an owner. An empty circle is deleted.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /me/check-in:
+    post:
+      summary: Tell every circle you are OK
+      description: Access - customer only. Stores the time only, not a place.
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '401': { $ref: '#/components/responses/Error' }
+  /me/alert:
+    post:
+      summary: Raise a BangaSOS alert
+      description: Access - customer only. Goes to every circle with someone else in it. Pressing twice returns the live alert. 409 NO_CIRCLE when nobody would see it.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                note: { type: string, maxLength: 200 }
+                position: { type: object, required: [lat, lng], properties: { lat: { type: number }, lng: { type: number } } }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/alert/position:
+    put:
+      summary: Update where you are
+      description: Access - customer only. Replaces the last point. No history is kept.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [position]
+              additionalProperties: false
+              properties:
+                position: { type: object, required: [lat, lng], properties: { lat: { type: number }, lng: { type: number } } }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /me/alert/safe:
+    post:
+      summary: End your alert
+      description: Access - customer only. Clears the stored point.
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /circle-alerts/{id}/respond:
+    post:
+      summary: Answer an alert
+      description: Access - customer only. Only for people who share a circle with the sender.
+      security: [{ bearer: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [response]
+              additionalProperties: false
+              properties:
+                response: { type: string, enum: [seen, coming] }
+      responses:
+        '200': { description: 'The circles and live alerts this person can see' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
 components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
   responses:
     Error:
       description: Every error has this shape.
@@ -34,3 +879,20 @@ components:
             properties:
               errorCode: { type: string }
               message: { type: string }
+    Session:
+      description: A signed-in session. Access tokens last 15 minutes; refresh tokens 30 days and rotate.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              accessToken: { type: string }
+              refreshToken: { type: string }
+              tokenType: { type: string, example: Bearer }
+              expiresIn: { type: integer, example: 900 }
+              user:
+                type: object
+                properties:
+                  id: { type: string }
+                  role: { type: string, enum: [customer, provider, admin] }
+                  mustChangePassword: { type: boolean }

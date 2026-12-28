@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send a help request - SOSemergency</title>
+  <meta name="description" content="Ask checked emergency providers near you for help.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="request">
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="sos">
+    <div class="sos-stripe" aria-hidden="true"></div>
+    <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
+      <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html">SOSemergency</a>
+    <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="signin.html">Sign in</a></nav>
+  </header>
+  <main id="main" class="" tabindex="-1">
+    <div id="notice" class="notice" tabindex="-1" hidden></div>
+    <h1>Send a help request</h1>
+    <p id="intro">Tell us what you need. Checked providers who cover your area can accept it and call you.</p>
+    <div class="split split-right">
+    <form id="request-form" class="panel" novalidate>
+      <div class="fields">
+      <div class="full">
+      <label for="category">What do you need?</label><select id="category" required></select>
+      </div>
+      <div>
+      <label for="city">City</label><select id="city" required></select>
+      </div>
+      <div>
+      <label for="area">Area</label><select id="area" required></select>
+      </div>
+      <div>
+      <label for="phone">Your mobile number</label>
+      <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567" required>
+      <p class="hint">Only the provider who accepts will see it.</p>
+      </div>
+      <div>
+      <label for="landmark">Where exactly? (optional)</label>
+      <input id="landmark" name="landmark" maxlength="120" placeholder="Street, bus stop or landmark">
+      <div id="locate-box" hidden>
+        <button id="locate" class="btn btn-quiet btn-small" type="button">Add my location from this device</button>
+        <span id="located" class="hint" role="status"></span>
+      </div>
+      </div>
+      <div class="full">
+      <label for="details">What happened? (optional)</label>
+      <textarea id="details" name="details" maxlength="300"></textarea>
+      <p class="hint">Providers see this before they accept, so leave out names and phone numbers.</p>
+      </div>
+      <div>
+      <label for="name">Your name (optional)</label>
+      <input id="name" name="name" autocomplete="given-name" maxlength="60">
+      </div>
+      </div>
+      <button id="send" class="btn btn-danger btn-big" type="submit">Send request</button>
+    </form>
+    <div class="side">
+      <section class="desktop-only panel">
+        <h2>What happens next</h2>
+        <ol>
+          <li>Providers who cover your area see what you need.</li>
+          <li>The first to accept gets your number and calls you.</li>
+          <li>You can follow it on the next page, cancel it, or call someone yourself.</li>
+        </ol>
+      </section>
+      <p class="hint">We delete your request, with your number and location, after 30 days.</p>
+    </div>
+    </div>
+  </main>
+  <footer><p>SOSemergency, by <a href="https://www.frankiecode.org.ng">Frankiecode solutions</a>. Lagos and Abuja.</p></footer>
+  <noscript><p class="notice notice-info">This page needs JavaScript to work. Please turn it on, or call 112 in an emergency.</p></noscript>
+  <script src="config.js"></script>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>
