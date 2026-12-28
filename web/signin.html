@@ -12,7 +12,6 @@
 <body data-page="signin">
   <a class="skip" href="#main">Skip to main content</a>
   <div class="sos">
-    <div class="sos-stripe" aria-hidden="true"></div>
     <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
       <a id="bar-sos" class="sos-call bar-sos" href="bangasos.html">BangaSOS</a>
       <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
@@ -24,6 +23,10 @@
   <main id="main" class="" tabindex="-1">
     <div id="notice" class="notice" tabindex="-1" hidden></div>
     <h1>Sign in</h1>
+    <div id="urgent" class="notice notice-error" hidden>
+      <p><strong>In danger now? Call 112 first.</strong> BangaSOS works once you have signed in and added people you trust.</p>
+      <a class="btn btn-danger btn-big" href="tel:112">Call 112 now</a>
+    </div>
     <div class="seg" role="group" aria-label="Who is signing in">
       <button type="button" id="mode-customer" aria-pressed="true">I need help</button>
       <button type="button" id="mode-staff" aria-pressed="false">Provider or admin</button>

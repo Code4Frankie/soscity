@@ -20,7 +20,9 @@ export function init(ctx) {
     (next === 'code' ? $('c-code') : $('c-phone')).focus();
   }
   // Ticked for BangaSOS, where being signed out could cost time. Otherwise it is the person's choice.
-  $('c-keep').checked = new URLSearchParams(ctx.win.location.search).get('next') === 'bangasos.html';
+  const forSos = new URLSearchParams(ctx.win.location.search).get('next') === 'bangasos.html';
+  $('c-keep').checked = forSos;
+  $('urgent').hidden = !forSos; // someone who pressed the red circle must not meet only a form
   modeButtons.customer.addEventListener('click', () => setMode('customer'));
   modeButtons.staff.addEventListener('click', () => setMode('staff'));
   $('c-back').addEventListener('click', () => { ui.hide(notice); showStep('phone'); });

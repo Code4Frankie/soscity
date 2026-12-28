@@ -14,6 +14,7 @@ export async function init(ctx) {
   let state = null;
   let last = '';
   let armed = null;
+  const face = [...$('sos').childNodes]; // the words on the button, put back after "Tap again"
   let invite = INVITE.exec(win.location.hash ?? '')?.[1] ?? null;
   const links = {}; // invite links made on this visit, by circle
 
@@ -34,7 +35,7 @@ export async function init(ctx) {
   function disarm() {
     clearTimeout(armed);
     armed = null;
-    $('sos').textContent = 'BangaSOS';
+    $('sos').replaceChildren(...face);
     $('sos').classList.remove('sos-armed');
     $('sos-hint').textContent = 'Tap twice to alert everyone in your circles.';
   }

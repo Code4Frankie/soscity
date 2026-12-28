@@ -67,7 +67,7 @@ test('the logo, the BangaSOS button and the owner line are on every page; staff 
     expect(html).toContain('<p>Banga SOS Emergency System</p><p class="credit">A product of Frankiecode Solutions LTD, <a href="https://www.frankiecode.org.ng">');
     expect(html).toContain('id="bar-sos"');
   }
-  for (const img of ['logo.svg', 'icon.svg', 'logo-wide.svg', 'icon-180.png']) expect(fs.existsSync(path.join(WEB_DIR, 'img', img))).toBe(true);
+  for (const img of ['logo.svg', 'icon.svg', 'logo-wide.svg', 'logo-wide-blue.svg', 'icon-180.png']) expect(fs.existsSync(path.join(WEB_DIR, 'img', img))).toBe(true);
   const t = newApp();
   const { session } = await adminSession(t);
   expect((await pageAs('missing.html', t, session)).$('bar-sos').hidden).toBe(true);

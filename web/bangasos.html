@@ -12,7 +12,6 @@
 <body data-page="bangasos">
   <a class="skip" href="#main">Skip to main content</a>
   <div class="sos">
-    <div class="sos-stripe" aria-hidden="true"></div>
     <p class="sos-text">In danger now? <a class="sos-call" href="tel:112">Call 112</a>
       <a id="bar-sos" class="sos-call bar-sos" href="bangasos.html">BangaSOS</a>
       <span class="sos-note">SOSemergency helps you find providers. It does not replace emergency numbers.</span></p>
@@ -24,7 +23,7 @@
   <main id="main" class="" tabindex="-1">
     <div id="notice" class="notice" tabindex="-1" hidden></div>
     <div class="banga banga-title">
-      <img class="banga-logo" src="img/logo-wide.svg" alt="" width="230" height="76">
+      <picture><source srcset="img/logo-wide.svg" media="(prefers-color-scheme: dark)"><img class="banga-logo" src="img/logo-wide-blue.svg" alt="" width="230" height="76"></picture>
       <h1>BangaSOS</h1>
       <p>One button alerts the people you trust.</p>
     </div>
@@ -33,7 +32,7 @@
     <div class="split">
     <div class="side">
     <section id="sos-box" hidden>
-      <button id="sos" class="sos-button" type="button" aria-describedby="sos-hint">BangaSOS</button>
+      <button id="sos" class="sos-button" type="button" aria-describedby="sos-hint"><small>Kidnapped?<br>In danger?</small><strong>PRESS HERE</strong><small>BangaSOS</small></button>
       <p id="sos-hint" class="hint" role="status"></p>
       <p id="sos-how" class="hint"></p>
     </section>
@@ -52,7 +51,8 @@
       <button id="keep" class="btn btn-small" type="button">Keep me signed in</button>
     </section>
 
-    <p id="alone" hidden>A circle is a small group of people you trust. When you press the BangaSOS button, everyone in it is alerted and can see where you are. Start one, then invite someone.</p>
+    <div id="alone" hidden><p class="notice notice-error"><strong>In danger now? Call 112.</strong> BangaSOS cannot alert anyone until you have someone in a circle.</p>
+    <p>A circle is a small group of people you trust. When you press the BangaSOS button, everyone in it is alerted and can see where you are. Start one, then invite someone.</p></div>
 
     <section id="check-in-box" hidden>
       <button id="check-in" class="btn btn-quiet" type="button">Tell my circles I am OK</button>

@@ -97,3 +97,22 @@ test('names from other people are shown as text, and removing someone asks first
   page.$('circles').querySelector('.row [data-action="confirm"]').click();
   await waitFor(() => page.$('sos-box').hidden, 'the removal');
 });
+
+test('the red circle says what it is for, and the words come back after use', async () => {
+  const home = await openPage('index.html', { app: newApp().app });
+  expect(text(home.doc.querySelector('.sos-button'))).toMatch(/Kidnapped\?.*In danger\?.*PRESS HERE/s);
+  const t = newApp();
+  const { ada } = await twoFriends(t);
+  const page = await pageAs('bangasos.html', t, ada);
+  expect(text(page.$('sos'))).toContain('PRESS HERE');
+  page.$('sos').click();
+  expect(text(page.$('sos'))).toBe('Tap again to send');
+  page.$('sos').click(); // sent: the words are back for next time
+  expect(text(page.$('sos'))).toContain('PRESS HERE');
+});
+
+test('pressing it before signing in puts 112 first', async () => {
+  const t = newApp();
+  expect((await openPage('signin.html', { app: t.app, search: '?next=bangasos.html' })).$('urgent').hidden).toBe(false);
+  expect((await openPage('signin.html', { app: t.app })).$('urgent').hidden).toBe(true);
+});

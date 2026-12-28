@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.13 - New colours and a clearer red circle (2026-12-28)
+- New colours from the logo: white pages, blue for everything you can press, and red only for danger (112, BangaSOS and warnings). Green now means open or safe. Dark screens have matching colours.
+- The red circle says "Kidnapped? In danger? PRESS HERE".
+- Someone who presses it before signing in, or before adding anyone to a circle, is told to call 112 first.
+No database changes and no new settings.
+
 ## v1.12.1 - Quieter company credit (2026-12-28)
 - The footer names the Banga SOS Emergency System, with "A product of Frankiecode Solutions LTD" and the website in small, faint text under it.
 No database changes and no new settings.

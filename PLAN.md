@@ -1,4 +1,4 @@
-# SOSemergency - Phase Plan v1.12
+# SOSemergency - Phase Plan v1.13
 
 Launch: Lagos and Abuja | Go-live: 28 Jan 2027
 SOSemergency is a directory and request channel. It does not replace 112.
@@ -15,7 +15,8 @@ SOSemergency is a directory and request channel. It does not replace 112.
 | BangaSOS button and trusted circles | Done (v1.9) |
 | 6 Texts, email, alerts, complaints, password reset | Done (v1.10), waiting for account keys |
 | Desktop layouts for every page | Done (v1.11) |
-| New logo, bigger BangaSOS, "Kidnapped or missing?" page | Done (v1.12) - owner to apply, push and confirm green |
+| New logo, bigger BangaSOS, "Kidnapped or missing?" page | Done (v1.12.1) |
+| New colours and a clearer red circle | Done (v1.13) - owner to apply, push and confirm green |
 
 The API is about three weeks ahead of the first plan, and the web screens for everything built so far now exist.
 
