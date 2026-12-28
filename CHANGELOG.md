@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.12.1 - Quieter company credit (2026-12-28)
+- The footer names the Banga SOS Emergency System, with "A product of Frankiecode Solutions LTD" and the website in small, faint text under it.
+No database changes and no new settings.
+
 ## v1.12 - New logo, bigger BangaSOS, kidnapped or missing (2026-12-28)
 - New SOS banga logo, in `web/img/`, and the logo's blue across the top of every page.
 - **BangaSOS stands out:** a button beside Call 112 on every page, a large panel on the home page, and a bigger button on its own page. Providers and admins do not see it, because circles belong to customer accounts.

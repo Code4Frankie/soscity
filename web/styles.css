@@ -1,13 +1,13 @@
 :root {
   --ink: #101a2e; --hazard: #c8102e; --amber: #f2b705; --siren: #1f4e8c;
-  --bg: #eef1ee; --surface: #ffffff; --line: #cfd6d0; --muted: #4a5568; --focus: #1f4e8c;
+  --bg: #eef1ee; --surface: #ffffff; --line: #cfd6d0; --muted: #4a5568; --faint: #626c7b; --focus: #1f4e8c;
   --brand: #0a48d6; --ok-bg: #e3f3e6; --ok: #14532d; --err-bg: #fde8eb; --err: #8f0c22; --info-bg: #e6eefa; --info: #123a6b;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ink: #e8edf5; --hazard: #ff5a70; --siren: #7fb0f0; --bg: #0e1420; --surface: #172033; --line: #2c3850;
-    --muted: #b3c0d3; --focus: #7fb0f0; --ok-bg: #12301c; --ok: #9be3b0; --err-bg: #3a1620; --err: #ffb3c0;
+    --muted: #b3c0d3; --faint: #7f8b9e; --focus: #7fb0f0; --ok-bg: #12301c; --ok: #9be3b0; --err-bg: #3a1620; --err: #ffb3c0;
     --info-bg: #14284a; --info: #b5d2ff;
   }
 }
@@ -45,6 +45,7 @@ main > * { max-width: 40rem; }
 main.wide > * { max-width: none; }
 main:focus { outline: none; }
 footer { border-top: 1px solid var(--line); padding-top: 1rem; padding-bottom: 2rem; color: var(--muted); font-size: .9rem; }
+footer p { margin: 0; } .credit, .credit a { color: var(--faint); } .credit { font-size: .8rem; margin-top: .2rem; } .credit a { text-decoration-color: var(--line); }
 
 label { display: block; font-weight: 700; margin: 1rem 0 .3rem; }
 input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: .3rem; padding: .6rem .7rem; min-height: 2.75rem; }

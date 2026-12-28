@@ -64,7 +64,7 @@ test('a verified provider who adds this service goes back to staff for review; o
 test('the logo, the BangaSOS button and the owner line are on every page; staff are not offered BangaSOS', async () => {
   for (const file of fs.readdirSync(WEB_DIR).filter((f) => f.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(WEB_DIR, file), 'utf8');
-    expect(html).toContain('Banga SOS Emergency System by Frankiecode Solutions LTD');
+    expect(html).toContain('<p>Banga SOS Emergency System</p><p class="credit">A product of Frankiecode Solutions LTD, <a href="https://www.frankiecode.org.ng">');
     expect(html).toContain('id="bar-sos"');
   }
   for (const img of ['logo.svg', 'icon.svg', 'logo-wide.svg', 'icon-180.png']) expect(fs.existsSync(path.join(WEB_DIR, 'img', img))).toBe(true);
